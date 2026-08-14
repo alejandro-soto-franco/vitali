@@ -1,19 +1,19 @@
-//! Column-pivoted modified Gram-Schmidt with reorthogonalization.
+//! Column-pivoted modified Gram-Schmidt with reorthogonalisation.
 //!
-//! This is the rank-revealing orthogonalization step diffusion wavelets use
+//! This is the rank-revealing orthogonalisation step diffusion wavelets use
 //! at every level: greedily pick the remaining column of largest norm,
-//! orthogonalize it against the columns already chosen (twice, for
+//! orthogonalise it against the columns already chosen (twice, for
 //! numerical stability), and stop once the largest remaining norm drops
 //! below a precision threshold or a target column count is reached.
 //!
 //! The reference is `gsqr_full.m` in the Coifman-Maggioni MATLAB
 //! distribution, described there as "a matlab reference implementation of
-//! GSQR; its behavior is (almost) identical to the C MEX version but it
+//! GSQR; its behaviour is (almost) identical to the C MEX version but it
 //! isn't required to be efficient, only easy to understand and maintain."
 //! `DWPTree.m` calls the sparse, pivoting-layer-aware `gsqr.m` by default,
 //! but with a single pivoting layer and no nested dissection, which is the
 //! case here, the two coincide: both choose the remaining column of largest
-//! current norm, orthogonalize it twice against the already-chosen columns,
+//! current norm, orthogonalise it twice against the already-chosen columns,
 //! and downdate the remaining norms.
 
 use nalgebra::DMatrix;
@@ -37,11 +37,11 @@ pub struct StopRule {
     pub target_count: Option<usize>,
 }
 
-/// Column-pivoted modified Gram-Schmidt with one reorthogonalization pass.
+/// Column-pivoted modified Gram-Schmidt with one reorthogonalisation pass.
 ///
 /// Greedily selects, from the columns of `a`, the column of largest current
-/// residual norm, orthogonalizes it against the columns already chosen
-/// (twice), normalizes it, and repeats. Stops when the largest remaining
+/// residual norm, orthogonalises it against the columns already chosen
+/// (twice), normalises it, and repeats. Stops when the largest remaining
 /// norm is below `rule.precision`, or once `rule.target_count` columns have
 /// been chosen (whichever governs, per `StopRule`).
 pub fn pivoted_gram_schmidt(a: &DMatrix<f64>, rule: &StopRule) -> PivotedQr {

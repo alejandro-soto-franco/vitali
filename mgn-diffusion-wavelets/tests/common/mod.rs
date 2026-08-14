@@ -1,9 +1,8 @@
-//! Shared fixture-loading helpers for the integration tests. Fixtures are
-//! MATLAB-orientation matrices (row = point/basis index growing down,
-//! column-major reshaped to row-major on export) dumped from
-//! `/mnt/nvme/maggioni-reference/outputs/dw/circle_J10.mat` via
-//! `numpy.save`, so a plain `.npy` reader recovers exactly the matrix
-//! MATLAB held, no further transposition needed at this end.
+//! Shared fixture-loading helpers for the integration tests. Fixtures under
+//! `fixtures/circle256/` are MATLAB-orientation matrices (row-major,
+//! `numpy.save`'s default `.npy` layout), so a plain `.npy` reader recovers
+//! each matrix exactly as computed, no further transposition needed here.
+//! See `fixture_cross_validation.rs` for how they were generated.
 
 use nalgebra::DMatrix;
 use std::fs::File;

@@ -5,7 +5,7 @@
 //! # The construction
 //!
 //! Given a diffusion operator `T` on `R^{N_0}` (the "delta basis", one
-//! coordinate per point), level 1 orthogonalizes the columns of `T` by
+//! coordinate per point), level 1 orthogonalises the columns of `T` by
 //! column-pivoted Gram-Schmidt to a precision `precision`, producing an
 //! orthonormal scaling basis `Phi_1` (`Basis_1`, `N_0 x K_1`). The operator
 //! compressed to that basis is `T1_1 = Basis_1' * T * Basis_1`
@@ -22,7 +22,7 @@
 //!
 //! The wavelet space at level `j`, when requested, is the orthonormal
 //! complement of `Phi_j` inside `Phi_{j-1}`: columns of
-//! `I - Basis_j * Basis_j'` orthogonalized to a full basis (as many columns
+//! `I - Basis_j * Basis_j'` orthogonalised to a full basis (as many columns
 //! as the complement's dimension, forced via `StopRule::target_count`).
 //!
 //! # Convention note against `DWPTree.m`
@@ -50,9 +50,9 @@ pub struct Options {
     pub precision: f64,
     /// Threshold applied to the compressed operator's entries at each
     /// level: entries with absolute value at or below this are zeroed.
-    /// `0.0` disables thresholding entirely (matching `DWPTree.m`'s
-    /// `if Options.OpThreshold > 0.0` guard, under which an exact-zero
-    /// threshold is a no-op rather than "threshold at zero").
+    /// `0.0` disables thresholding entirely: `DWPTree.m` checks
+    /// `if Options.OpThreshold > 0.0` before applying it, so an exact-zero
+    /// threshold skips the operation instead of thresholding at zero.
     pub op_threshold: f64,
     /// Stop building further levels once the current level's operator has
     /// this many columns or fewer.
@@ -217,7 +217,7 @@ pub fn build_tree(t: &CsrMatrix<f64>, options: &Options) -> DiffusionWaveletTree
     DiffusionWaveletTree { scaling, wavelet }
 }
 
-/// The three-point diffusion operator on a discretized line of `n` points:
+/// The three-point diffusion operator on a discretised line of `n` points:
 /// a symmetric tridiagonal matrix with `0.25, 0.5, 0.25` weights and no
 /// boundary wraparound, matching `MakeCircleDiffusion.m` in the
 /// Coifman-Maggioni MATLAB distribution.
