@@ -6,7 +6,7 @@
 //! numerical stability), and stop once the largest remaining norm drops
 //! below a precision threshold or a target column count is reached.
 //!
-//! The reference is `gsqr_full.m` in the Coifman-Maggioni MATLAB
+//! The reference is `gsqr_full.m` in the reference MATLAB
 //! distribution, described there as "a matlab reference implementation of
 //! GSQR; its behaviour is (almost) identical to the C MEX version but it
 //! isn't required to be efficient, only easy to understand and maintain."

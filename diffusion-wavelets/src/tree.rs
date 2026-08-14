@@ -1,6 +1,6 @@
-//! The diffusion wavelet packet tree: `DWPTree.m` in the Coifman-Maggioni
-//! MATLAB distribution, restricted to the scaling and wavelet (not wavelet
-//! packet) construction.
+//! The diffusion wavelet packet tree: `DWPTree.m` in the reference MATLAB
+//! distribution (Coifman and Maggioni, *Diffusion wavelets*, ACHA, 2006),
+//! restricted to the scaling and wavelet (not wavelet packet) construction.
 //!
 //! # The construction
 //!
@@ -219,8 +219,8 @@ pub fn build_tree(t: &CsrMatrix<f64>, options: &Options) -> DiffusionWaveletTree
 
 /// The three-point diffusion operator on a discretised line of `n` points:
 /// a symmetric tridiagonal matrix with `0.25, 0.5, 0.25` weights and no
-/// boundary wraparound, matching `MakeCircleDiffusion.m` in the
-/// Coifman-Maggioni MATLAB distribution.
+/// boundary wraparound, matching `MakeCircleDiffusion.m` in the reference
+/// MATLAB distribution.
 pub fn circle_diffusion(n: usize) -> CsrMatrix<f64> {
     let mut coo = CooMatrix::new(n, n);
     for i in 0..n {

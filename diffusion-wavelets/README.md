@@ -1,4 +1,4 @@
-# mgn-diffusion-wavelets
+# diffusion-wavelets
 
 An orthonormal multiresolution built directly from a diffusion operator,
 after Coifman and Maggioni, *Diffusion wavelets*, Applied and Computational
@@ -37,10 +37,10 @@ once a full basis for that complement has been recovered).
 
 ## Validation
 
-Milestone 1 covers diffusion wavelets only. The reference is the
-Coifman-Maggioni MATLAB distribution's `DWPTree.m` and `gsqr.m`, which need
-no source correction to run correctly (unlike other packages in the same
-distribution, several of which do).
+Milestone 1 covers diffusion wavelets only. The reference is
+`DWPTree.m` and `gsqr.m` in the reference MATLAB distribution, which need
+no source correction to run correctly, unlike other packages in the same
+distribution.
 
 No MATLAB installation was available for this work, so the correctness
 oracle was built with GNU Octave, running the actual `MakeCircleDiffusion.m`
@@ -55,7 +55,7 @@ replicating the packaged toolbox's own diagnostic script), against this
 implementation's own assert bounds and the packaged MATLAB run's measured
 figures for comparison:
 
-| Identity | This implementation | MATLAB (Coifman-Maggioni distribution) |
+| Identity | This implementation | MATLAB (reference distribution) |
 |---|---|---|
 | Scaling bases orthonormal (`max` \|`B'B - I`\|) | 2.22e-15 | 2.22e-15 |
 | Scaling spaces nested (leakage into the parent span) | 2.55e-15 | 2.89e-15 |
