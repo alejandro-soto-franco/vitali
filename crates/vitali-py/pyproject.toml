@@ -1,0 +1,36 @@
+[build-system]
+requires      = ["maturin>=1.4,<2"]
+build-backend = "maturin"
+
+[project]
+name            = "vitali"
+dynamic         = ["version"]
+description     = "Multiscale geometric analysis of point clouds: geometric multi-resolution analysis and diffusion wavelets (pure Rust, Python bindings)"
+readme          = "README.md"
+license         = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+keywords        = ["multiscale", "manifold-learning", "wavelets", "diffusion-wavelets", "gmra", "dimension-estimation"]
+authors         = [{ name = "Alejandro Soto Franco", email = "sotofranco.eng@gmail.com" }]
+classifiers = [
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Intended Audience :: Science/Research",
+]
+dependencies = ["numpy>=1.24"]
+
+[project.urls]
+Repository    = "https://github.com/alejandro-soto-franco/vitali"
+Documentation = "https://github.com/alejandro-soto-franco/vitali#readme"
+
+[tool.maturin]
+python-source = "python"
+module-name   = "vitali._core"
+bindings      = "pyo3"
+features      = ["pyo3/extension-module"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.pyrefly]

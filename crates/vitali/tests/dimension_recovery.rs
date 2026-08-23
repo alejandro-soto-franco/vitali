@@ -5,19 +5,19 @@
 //! result for these cases is already measured and is this test's target;
 //! see the reference distribution's own GMRA validation notes.
 //!
-//! Data here is generated independently (`gmra::datasets`), not ported
+//! Data here is generated independently (`vitali::gmra::datasets`), not ported
 //! from the reference distribution's generator, so this checks that the
 //! construction recovers the right dimension on data of known dimension,
 //! not that it reproduces a specific MATLAB run number for number.
 
-use gmra::datasets::{d_cube, d_sphere, s_manifold, swiss_roll};
-use gmra::{Options, build};
+use vitali::gmra::datasets::{d_cube, d_sphere, s_manifold, swiss_roll};
+use vitali::gmra::{Options, build};
 
-fn median_scaling_dimension(tree: &gmra::GmraTree) -> f64 {
+fn median_scaling_dimension(tree: &vitali::gmra::GmraTree) -> f64 {
     let mut dims: Vec<usize> = tree.nodes.iter().map(|n| n.local_dim()).collect();
     dims.sort_unstable();
     let mid = dims.len() / 2;
-    if dims.len().is_multiple_of(2) {
+    if dims.len() % 2 == 0 {
         (dims[mid - 1] + dims[mid]) as f64 / 2.0
     } else {
         dims[mid] as f64

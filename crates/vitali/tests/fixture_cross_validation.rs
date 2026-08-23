@@ -33,10 +33,10 @@
 mod common;
 
 use common::{fixture_dir, load_npy_matrix};
-use diffusion_wavelets::{Options, build_tree, circle_diffusion};
 use nalgebra::DMatrix;
 use nalgebra_sparse::convert::serial::convert_csr_dense;
 use std::fs;
+use vitali::diffusion_wavelets::{Options, build_tree, circle_diffusion};
 
 #[test]
 fn circle_diffusion_matches_the_verified_operator() {

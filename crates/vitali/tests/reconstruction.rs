@@ -43,10 +43,13 @@
 //! every scale, matching the reference distribution's own
 //! double-precision finding exactly.
 
-use gmra::datasets::{d_cube, d_sphere, swiss_roll};
-use gmra::{Options, build, reconstruct_all_scales};
+use vitali::gmra::datasets::{d_cube, d_sphere, swiss_roll};
+use vitali::gmra::{Options, build, reconstruct_all_scales};
 
-fn relative_errors_per_scale(points: &nalgebra::DMatrix<f64>, tree: &gmra::GmraTree) -> Vec<f64> {
+fn relative_errors_per_scale(
+    points: &nalgebra::DMatrix<f64>,
+    tree: &vitali::gmra::GmraTree,
+) -> Vec<f64> {
     let scales = reconstruct_all_scales(tree, points);
     let norm_x = points.norm().max(1.0);
     scales

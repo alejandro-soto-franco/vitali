@@ -1,0 +1,24 @@
+[package]
+name          = "vitali"
+version       = { workspace = true }
+edition       = { workspace = true }
+rust-version  = { workspace = true }
+license       = { workspace = true }
+repository    = { workspace = true }
+authors       = { workspace = true }
+description   = "Multiscale geometric analysis of point clouds: geometric multi-resolution analysis and diffusion wavelets"
+homepage      = "https://github.com/alejandro-soto-franco/vitali"
+documentation = "https://docs.rs/vitali"
+readme        = "README.md"
+keywords      = ["multiscale", "manifold", "wavelets", "pca", "geometry"]
+categories    = ["science", "mathematics", "algorithms"]
+exclude       = ["fixtures/", "tests/"]
+
+[dependencies]
+nalgebra        = { workspace = true }
+nalgebra-sparse = { workspace = true }
+rand            = { workspace = true }
+rand_distr      = { workspace = true }
+
+[dev-dependencies]
+npyz = { workspace = true }

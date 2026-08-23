@@ -1,3 +1,25 @@
 [workspace]
-resolver = "2"
-members = ["diffusion-wavelets", "gmra"]
+resolver = "3"
+members = ["crates/vitali", "crates/vitali-py"]
+
+[workspace.package]
+version      = "0.1.0"
+edition      = "2024"
+rust-version = "1.85"
+license      = "Apache-2.0"
+repository   = "https://github.com/alejandro-soto-franco/vitali"
+authors      = ["Alejandro Soto Franco <sotofranco.eng@gmail.com>"]
+
+[workspace.dependencies]
+nalgebra        = "0.35.0"
+nalgebra-sparse = "0.12.0"
+rand            = "0.10.2"
+rand_distr      = "0.6.0"
+npyz            = "0.9.1"
+pyo3            = { version = "0.28", features = ["extension-module", "abi3-py310"] }
+numpy           = "0.28"
+
+[profile.release]
+lto           = "thin"
+codegen-units = 1
+debug         = "line-tables-only"

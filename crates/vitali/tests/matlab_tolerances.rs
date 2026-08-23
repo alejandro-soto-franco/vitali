@@ -23,9 +23,9 @@
 //! measure: those figures are printed, not encoded as pass/fail lines, so
 //! a tolerance is not being loosened to make this test pass.
 
-use diffusion_wavelets::{Options, build_tree, circle_diffusion};
 use nalgebra::DMatrix;
 use nalgebra_sparse::convert::serial::{convert_csr_dense, convert_dense_csr};
+use vitali::diffusion_wavelets::{Options, build_tree, circle_diffusion};
 
 fn matrix_power(m: &DMatrix<f64>, p: usize) -> DMatrix<f64> {
     let n = m.nrows();
@@ -48,7 +48,7 @@ fn max_abs(m: &DMatrix<f64>) -> f64 {
     m.iter().fold(0.0_f64, |acc, v| acc.max(v.abs()))
 }
 
-fn circle_tree() -> diffusion_wavelets::DiffusionWaveletTree {
+fn circle_tree() -> vitali::diffusion_wavelets::DiffusionWaveletTree {
     let t = convert_csr_dense(&circle_diffusion(256));
     let t4 = matrix_power(&t, 4);
     let t4_sparse = convert_dense_csr(&t4);

@@ -34,7 +34,7 @@
 //! `precision`, so a caller wanting the docstring's behaviour passes `0.0`
 //! and a caller wanting the shipped behaviour passes `precision` itself.
 
-use crate::gram_schmidt::{StopRule, pivoted_gram_schmidt};
+use crate::diffusion_wavelets::gram_schmidt::{StopRule, pivoted_gram_schmidt};
 use nalgebra::DMatrix;
 use nalgebra_sparse::CsrMatrix;
 use nalgebra_sparse::convert::serial::{convert_coo_csr, convert_csr_dense};

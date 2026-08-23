@@ -31,9 +31,9 @@
 //! consistent; computing it directly sidesteps needing that consistency
 //! machinery. The wavelet bases and translation constants (`tree.rs`,
 //! `wavelets.rs`) are still constructed and available on
-//! [`crate::GmraNode`], for compression-oriented use.
+//! [`crate::gmra::GmraNode`], for compression-oriented use.
 
-use crate::tree::{GmraNode, GmraTree};
+use crate::gmra::tree::{GmraNode, GmraTree};
 use nalgebra::{DMatrix, DVector};
 
 /// Reconstructs every point in `points` (`D x N`, the same points the tree
@@ -82,8 +82,8 @@ fn reconstruct_at_node(node: &GmraNode, x: &DVector<f64>) -> DVector<f64> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::datasets::d_sphere;
-    use crate::tree::{Options, build};
+    use crate::gmra::datasets::d_sphere;
+    use crate::gmra::tree::{Options, build};
 
     #[test]
     fn a_flat_line_reconstructs_exactly_at_every_scale() {

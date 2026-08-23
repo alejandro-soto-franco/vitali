@@ -1,0 +1,21 @@
+[package]
+name         = "vitali-py"
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+authors      = { workspace = true }
+description  = "PyO3 bindings for vitali (built for PyPI via maturin; not a consumable Rust crate)"
+publish      = false
+
+[lib]
+name       = "_core"
+crate-type = ["cdylib"]
+
+[dependencies]
+vitali          = { path = "../vitali", version = "0.1.0" }
+nalgebra        = { workspace = true }
+nalgebra-sparse = { workspace = true }
+pyo3            = { workspace = true }
+numpy           = { workspace = true }

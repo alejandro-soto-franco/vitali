@@ -1,9 +1,9 @@
 //! Assembles a partition tree, per-node local PCA, and per-node wavelets
 //! into a complete geometric multi-resolution analysis.
 
-use crate::local_pca::{local_pca, min_dim_for_threshold};
-use crate::partition::build_partition;
-use crate::wavelets::construct_wavelet;
+use crate::gmra::local_pca::{local_pca, min_dim_for_threshold};
+use crate::gmra::partition::build_partition;
+use crate::gmra::wavelets::construct_wavelet;
 use nalgebra::{DMatrix, DVector};
 
 /// Construction options. Names and defaults follow the reference
