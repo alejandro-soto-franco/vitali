@@ -12,7 +12,8 @@
 %       addpath("matlab");
 %       vitali_demo
 
-fprintf("vitali %s\n\n", string(py.vitali.__version__));
+vitali = py.importlib.import_module('vitali');
+fprintf("vitali %s\n\n", string(py.getattr(vitali, '__version__')));
 
 %% Geometric multi-resolution analysis on a 4-sphere in R^100.
 X = fromnumpy(py.vitali.datasets.d_sphere(int64(4000), int64(4), int64(100), int64(0)));
