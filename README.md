@@ -9,10 +9,10 @@ a maintained implementation in any package ecosystem before this crate.
 **Geometric multi-resolution analysis** builds a multiscale, piecewise-affine
 approximation of a point cloud: a tree partition of the data, a local PCA scaling
 basis and centre at every node, and a geometric wavelet basis relating each node to
-its parent. This method was proposed by Allard, Chen and Maggioni, *Multi-scale geometric methods for data sets
-II: geometric multi-resolution analysis*, Applied and Computational Harmonic
-Analysis, 2012; and Chen and Maggioni, *Multiscale geometric wavelets for the analysis
-of point clouds*, CISS, 2010.
+its parent. This method was proposed by Allard, Chen and Maggioni, *Multi-scale
+geometric methods for data sets II: geometric multi-resolution analysis*, Applied and
+Computational Harmonic Analysis, 2012; and Chen and Maggioni, *Multiscale geometric
+wavelets for the analysis of point clouds*, CISS, 2010.
 
 **Diffusion wavelets** build an orthonormal multiresolution directly from a
 diffusion operator, rather than from translates and dilates of a fixed mother
