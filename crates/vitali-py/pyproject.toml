@@ -34,3 +34,7 @@ features      = ["pyo3/extension-module"]
 testpaths = ["tests"]
 
 [tool.pyrefly]
+# The package source lives under python/, next to the Rust src/ that
+# pyrefly would otherwise infer as the import root.
+search-path = ["python"]
+project-includes = ["python", "tests"]

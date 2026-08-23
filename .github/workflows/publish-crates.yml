@@ -1,0 +1,55 @@
+name: Publish crates
+
+# Fires on a v* tag. vitali ships no binaries, so there is no cargo-dist
+# release workflow owning the tag; this workflow and publish-pypi.yml both
+# read it directly. Manual dispatch re-fires against a tag when a previous
+# run partially succeeded, and the publish step tolerates "already
+# uploaded", so re-runs are idempotent.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to publish from (e.g. v0.1.0)"
+        required: true
+        type: string
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - uses: dtolnay/rust-toolchain@1.85.1
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo test --workspace --all-features
+
+  publish-crates:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - uses: dtolnay/rust-toolchain@1.85.1
+      - uses: Swatinem/rust-cache@v2
+      - name: Publish vitali
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: |
+          if ! out=$(cargo publish -p vitali --token "$CARGO_REGISTRY_TOKEN" 2>&1); then
+            echo "$out"
+            echo "$out" | grep -qE "already (uploaded|exists on crates\.io)" && { echo "vitali already on crates.io; skipping"; exit 0; }
+            exit 1
+          fi
+          echo "$out"
