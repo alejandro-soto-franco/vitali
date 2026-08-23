@@ -3,8 +3,8 @@
 Multiscale geometric analysis of point clouds, in Rust, with Python bindings and a
 MATLAB bridge.
 
-Two constructions live here, both from Mauro Maggioni and coauthors, and neither
-with a maintained implementation in any package ecosystem before this crate.
+This package currently services two constructions, neither of which had
+a maintained implementation in any package ecosystem before this crate.
 
 **Geometric multi-resolution analysis** builds a multiscale, piecewise-affine
 approximation of a point cloud: a tree partition of the data, a local PCA scaling
