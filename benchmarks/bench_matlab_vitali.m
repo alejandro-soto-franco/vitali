@@ -4,9 +4,9 @@ function bench_matlab_vitali(mode, datadir, outfile)
 %   mode is "InProcess" or "OutOfProcess". pyenv cannot change mode once Python
 %   has loaded, so each mode needs its own MATLAB session.
 %
-%   The timed region is the whole round trip a MATLAB user pays: MATLAB array
-%   to numpy, the call, and the result back. That is the number that decides
-%   whether the bridge is usable, so the conversions stay inside it.
+%   The timed region spans the whole round trip: MATLAB array to numpy, the
+%   call, and the result back. That is the number deciding whether the bridge
+%   is usable, so the conversions stay inside it.
 
 if nargin < 1, mode = "OutOfProcess"; end
 if nargin < 2, datadir = fullfile(fileparts(mfilename('fullpath')), 'data'); end

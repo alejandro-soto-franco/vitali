@@ -5,8 +5,8 @@ byte-identical data. Emits one JSON object per line on stdout.
 
 The Python surface takes ``(n_points, n_features)`` and the files are ``D x N``
 column-major, so the transpose happens once, outside every timed region, and
-the array handed to the call is C-contiguous. What the timer sees is what a
-Python user pays: the numpy-to-Rust marshalling plus the construction.
+the array handed to the call is C-contiguous. The timer therefore spans what a Python
+caller runs: the numpy-to-Rust marshalling plus the construction.
 """
 
 from __future__ import annotations

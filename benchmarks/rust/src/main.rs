@@ -93,6 +93,7 @@ fn main() {
             op_threshold: 0.0,
             stop_fcns: 1,
             wavelets: true,
+            drop_tolerance: 0.0,
         };
         // Warm-up, untimed, so every leg follows the same protocol.
         let _ = dw::build_tree(&t, &dw::Options { levels: 2, ..options.clone() });

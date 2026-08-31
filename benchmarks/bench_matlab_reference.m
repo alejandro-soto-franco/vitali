@@ -20,7 +20,9 @@ maxNumCompThreads(1);   % every leg is single-threaded
 % ---- diffusion wavelets, matched against vitali's defaults ---------------
 mtb_setup('DW');
 opts = struct('Wavelets', true, 'ExtendBases', 1, 'OpThreshold', 0, 'StopFcns', 1);
-for n = [256 512 1024]
+% N = 2048 runs once: it takes about four minutes and the fourth point is
+% what decides whether the reference's exponent is really below three.
+for n = [256 512 1024 2048]
     T = read_matrix(fullfile(datadir, sprintf('circle_%d', n)));
     s = evalc('DWPTree(T, 2, 1e-8, opts);'); %#ok<NASGU>   % warm-up, untimed
 

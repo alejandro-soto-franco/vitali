@@ -35,12 +35,12 @@ python figures/fig_timing.py
 python figures/fig_ratio_overhead.py
 ```
 
-`data/*.bin` is 48 MB and regenerates in seconds, so it is not committed. The
-`.json` headers are, so a reader sees what each file is without running MATLAB.
+`data/*.bin` is 48 MB and regenerates in seconds, so the repository keeps only
+the `.json` headers, which show what each file is without running MATLAB.
 
 ## Results
 
-`results/summary.json` holds the collated table and the fitted scaling exponents.
+`results/summary.json` has the collated table and the fitted scaling exponents.
 An exponent is the least-squares slope of log(time) against log(N) over the sizes
 a leg actually ran, which makes it a statement about this machine and these
 sizes.
