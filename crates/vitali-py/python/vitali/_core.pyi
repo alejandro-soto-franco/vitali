@@ -97,6 +97,7 @@ class DiffusionWaveletTree:
     def scaling(self) -> list[LevelScaling]: ...
     def wavelet(self) -> list[LevelWavelet | None]: ...
     def scaling_dimensions(self) -> list[int]: ...
+    def fill(self) -> tuple[int, int]: ...
 
 def gmra_build(
     points: NDArray[np.float64],
@@ -117,6 +118,7 @@ def diffusion_wavelets_build(
     stop_fcns: int = ...,
     wavelets: bool = ...,
     sparsity_threshold: float = ...,
+    drop_tolerance: float = ...,
 ) -> DiffusionWaveletTree: ...
 def diffusion_wavelets_build_csr(
     data: NDArray[np.float64],
@@ -129,6 +131,7 @@ def diffusion_wavelets_build_csr(
     op_threshold: float = ...,
     stop_fcns: int = ...,
     wavelets: bool = ...,
+    drop_tolerance: float = ...,
 ) -> DiffusionWaveletTree: ...
 def circle_diffusion(n: int) -> NDArray[np.float64]: ...
 def d_sphere(

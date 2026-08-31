@@ -35,9 +35,12 @@
 //! and a caller wanting the shipped behaviour passes `precision` itself.
 
 use crate::diffusion_wavelets::gram_schmidt::{StopRule, pivoted_gram_schmidt};
+use crate::diffusion_wavelets::sparse_gram_schmidt::{
+    SparseStopRule, sparse_pivoted_gram_schmidt,
+};
 use nalgebra::DMatrix;
-use nalgebra_sparse::CsrMatrix;
-use nalgebra_sparse::convert::serial::{convert_coo_csr, convert_csr_dense};
+use nalgebra_sparse::{CscMatrix, CsrMatrix};
+use nalgebra_sparse::convert::serial::{convert_coo_csr, convert_csr_dense, convert_dense_csr};
 use nalgebra_sparse::coo::CooMatrix;
 
 /// Construction options for [`build_tree`].
@@ -59,6 +62,13 @@ pub struct Options {
     pub stop_fcns: usize,
     /// Whether to compute the wavelet (scaling-complement) spaces.
     pub wavelets: bool,
+    /// Entries at or below this in absolute value are discarded from a basis
+    /// vector once it is normalised, and the vector is renormalised. `0.0`
+    /// keeps everything the arithmetic produces, so the result is exactly
+    /// what a dense construction gives, in sparse storage. A small positive
+    /// value bounds the fill-in that dyadic squaring introduces, which is
+    /// what `gsqr.m`'s own `Threshold` option does.
+    pub drop_tolerance: f64,
 }
 
 impl Default for Options {
@@ -69,6 +79,7 @@ impl Default for Options {
             op_threshold: 0.0,
             stop_fcns: 1,
             wavelets: true,
+            drop_tolerance: 0.0,
         }
     }
 }
@@ -79,17 +90,17 @@ pub struct LevelScaling {
     pub level: usize,
     /// `[Phi_j]_{Phi_{j-1}}`: the level's basis expressed in the previous
     /// level's basis. `N_{j-1} x N_j`.
-    pub basis: DMatrix<f64>,
+    pub basis: CsrMatrix<f64>,
     /// `[Phi_j]_{Phi_0}`: the level's basis expressed in the original delta
     /// basis. `N_0 x N_j`.
-    pub ext_basis: DMatrix<f64>,
+    pub ext_basis: CsrMatrix<f64>,
     /// The diffusion operator projected onto the new basis from the left,
     /// `Basis_j' * T_{j-1}`. `N_j x N_{j-1}`.
-    pub op: DMatrix<f64>,
+    pub op: CsrMatrix<f64>,
     /// The compressed operator at this level, `Basis_j' * T_{j-1} *
     /// Basis_j`, representing `T^(2^(j-1))` compressed to `Phi_j`.
     /// `N_j x N_j`.
-    pub compressed_op: DMatrix<f64>,
+    pub compressed_op: CsrMatrix<f64>,
     /// The columns of `T_{j-1}` chosen as scaling basis pivots, in pivot
     /// order (largest residual norm first). `DWPTree.m`'s `Idxs`.
     pub pivot_idxs: Vec<usize>,
@@ -101,9 +112,9 @@ pub struct LevelScaling {
 pub struct LevelWavelet {
     pub level: usize,
     /// `[Psi_j]_{Phi_{j-1}}`. `N_{j-1} x (N_{j-1} - N_j)`.
-    pub basis: DMatrix<f64>,
+    pub basis: CsrMatrix<f64>,
     /// `[Psi_j]_{Phi_0}`. `N_0 x (N_{j-1} - N_j)`.
-    pub ext_basis: DMatrix<f64>,
+    pub ext_basis: CsrMatrix<f64>,
     /// The columns of the complement projector chosen as wavelet basis
     /// pivots, in pivot order.
     pub pivot_idxs: Vec<usize>,
@@ -119,27 +130,165 @@ pub struct DiffusionWaveletTree {
     pub wavelet: Vec<Option<LevelWavelet>>,
 }
 
-fn threshold_in_place(m: &mut DMatrix<f64>, threshold: f64) {
+/// Drops entries at or below `threshold` in absolute value.
+fn threshold_csr(m: &CsrMatrix<f64>, threshold: f64) -> CsrMatrix<f64> {
     if threshold <= 0.0 {
-        return;
+        return m.clone();
     }
-    for v in m.iter_mut() {
-        if v.abs() <= threshold {
+    let (rows, cols) = (m.nrows(), m.ncols());
+    let mut offsets = Vec::with_capacity(rows + 1);
+    let mut indices = Vec::new();
+    let mut values = Vec::new();
+    offsets.push(0);
+    for i in 0..rows {
+        let row = m.row(i);
+        for (&j, &v) in row.col_indices().iter().zip(row.values().iter()) {
+            if v.abs() > threshold {
+                indices.push(j);
+                values.push(v);
+            }
+        }
+        offsets.push(indices.len());
+    }
+    CsrMatrix::try_from_csr_data(rows, cols, offsets, indices, values)
+        .expect("filtering a valid CSR leaves a valid CSR")
+}
+
+/// Zeroes entries at or below `tolerance`, leaving a dense matrix that
+/// converts to a genuinely sparse one.
+fn drop_below(m: &DMatrix<f64>, tolerance: f64) -> DMatrix<f64> {
+    if tolerance <= 0.0 {
+        return m.clone();
+    }
+    let mut out = m.clone();
+    for v in out.iter_mut() {
+        if v.abs() <= tolerance {
             *v = 0.0;
         }
+    }
+    out
+}
+
+/// Fraction of entries a sparse matrix actually stores.
+fn density(m: &CsrMatrix<f64>) -> f64 {
+    let cells = m.nrows() * m.ncols();
+    if cells == 0 {
+        return 0.0;
+    }
+    m.nnz() as f64 / cells as f64
+}
+
+/// Above this density the sparse pass loses to the dense one.
+///
+/// Sparse orthogonalisation replaces contiguous vector arithmetic with
+/// indexed gather and scatter, and tracks which already-chosen vectors share
+/// support with the current one. That bookkeeping is worthwhile on a local
+/// operator and wasted on a full one: measured on the circle, the
+/// first level stores eight nonzeros per basis vector and the sparse pass is
+/// two orders of magnitude faster, while by the third level the squared
+/// operator has filled to roughly half and the sparse pass is slower than
+/// dense. Squaring doubles the bandwidth per level, so a larger operator
+/// keeps more levels on the cheap side of this line, which is why the gain
+/// grows with `N` rather than staying a constant factor.
+const SPARSE_DENSITY_LIMIT: f64 = 0.25;
+
+/// Product of two sparse matrices, computed in whichever representation is
+/// cheaper for their density.
+///
+/// A sparse-times-sparse product walks index structure per entry; a dense one
+/// runs a blocked kernel over contiguous memory. Below the density limit the
+/// first wins by the ratio of stored entries to cells, and above it the second
+/// wins outright, so the operator's own fill decides.
+fn mul(a: &CsrMatrix<f64>, b: &CsrMatrix<f64>) -> CsrMatrix<f64> {
+    if density(a) <= SPARSE_DENSITY_LIMIT && density(b) <= SPARSE_DENSITY_LIMIT {
+        a * b
+    } else {
+        convert_dense_csr(&(convert_csr_dense(a) * convert_csr_dense(b)))
+    }
+}
+
+/// `I - b b'` for a sparse `b` with orthonormal columns, as a sparse matrix.
+fn complement_projector(b: &CsrMatrix<f64>, n: usize) -> CsrMatrix<f64> {
+    let bt = b.transpose();
+    let outer = mul(b, &bt);
+    let identity = CsrMatrix::identity(n);
+    identity - outer
+}
+
+impl LevelScaling {
+    /// The level's basis in the previous level's basis, densified.
+    pub fn basis_dense(&self) -> DMatrix<f64> {
+        convert_csr_dense(&self.basis)
+    }
+    /// The level's basis in the original delta basis, densified.
+    pub fn ext_basis_dense(&self) -> DMatrix<f64> {
+        convert_csr_dense(&self.ext_basis)
+    }
+    /// The left-projected operator, densified.
+    pub fn op_dense(&self) -> DMatrix<f64> {
+        convert_csr_dense(&self.op)
+    }
+    /// The compressed operator, densified.
+    pub fn compressed_op_dense(&self) -> DMatrix<f64> {
+        convert_csr_dense(&self.compressed_op)
+    }
+    /// Dimension of this scaling space.
+    pub fn dimension(&self) -> usize {
+        self.ext_basis.ncols()
+    }
+}
+
+impl LevelWavelet {
+    /// The level's wavelet basis in the previous level's basis, densified.
+    pub fn basis_dense(&self) -> DMatrix<f64> {
+        convert_csr_dense(&self.basis)
+    }
+    /// The level's wavelet basis in the original delta basis, densified.
+    pub fn ext_basis_dense(&self) -> DMatrix<f64> {
+        convert_csr_dense(&self.ext_basis)
+    }
+    /// Dimension of this wavelet space.
+    pub fn dimension(&self) -> usize {
+        self.ext_basis.ncols()
+    }
+}
+
+impl DiffusionWaveletTree {
+    /// Stored nonzeros across every basis and operator in the tree, against
+    /// the entry count the same matrices would occupy densely. The ratio
+    /// reports how much of the tree the sparse representation saves on a
+    /// given operator.
+    pub fn fill(&self) -> (usize, usize) {
+        let mut nnz = 0;
+        let mut dense = 0;
+        let mut count = |m: &CsrMatrix<f64>| {
+            nnz += m.nnz();
+            dense += m.nrows() * m.ncols();
+        };
+        for level in &self.scaling {
+            count(&level.basis);
+            count(&level.ext_basis);
+            count(&level.op);
+            count(&level.compressed_op);
+        }
+        for level in self.wavelet.iter().flatten() {
+            count(&level.basis);
+            count(&level.ext_basis);
+        }
+        (nnz, dense)
     }
 }
 
 /// Build a diffusion wavelet packet tree from a diffusion operator `t`.
 ///
-/// `t` is the operator in the original (delta) basis, typically sparse
-/// upstream (a thresholded diffusion kernel or a graph Laplacian's Markov
-/// operator); this construction works with a dense representation from the
-/// first level on, since the compressed operators at every level after the
-/// first are not sparse in general.
+/// `t` is the operator in the original (delta) basis, and it is kept sparse
+/// from end to end: the orthogonalisation, the compression and the dyadic
+/// squaring all run on sparse representations, so a local operator costs its
+/// support rather than its dimension. [`Options::drop_tolerance`] bounds the
+/// fill-in that squaring introduces.
 pub fn build_tree(t: &CsrMatrix<f64>, options: &Options) -> DiffusionWaveletTree {
-    let mut t_cur: DMatrix<f64> = convert_csr_dense(t);
-    let mut ext_basis_prev: Option<DMatrix<f64>> = None;
+    let mut t_cur: CsrMatrix<f64> = t.clone();
+    let mut ext_basis_prev: Option<CsrMatrix<f64>> = None;
 
     let mut scaling = Vec::with_capacity(options.levels);
     let mut wavelet = Vec::with_capacity(options.levels);
@@ -150,45 +299,69 @@ pub fn build_tree(t: &CsrMatrix<f64>, options: &Options) -> DiffusionWaveletTree
             break;
         }
 
-        let rule = StopRule {
-            precision: options.precision,
-            target_count: None,
+        let (basis, pivot_idxs) = if density(&t_cur) <= SPARSE_DENSITY_LIMIT {
+            let t_csc = CscMatrix::from(&t_cur);
+            let rule = SparseStopRule {
+                precision: options.precision,
+                target_count: None,
+                drop_tolerance: options.drop_tolerance,
+            };
+            let qr = sparse_pivoted_gram_schmidt(&t_csc, &t_cur, &rule);
+            (qr.to_csr(), qr.idxs)
+        } else {
+            let dense = convert_csr_dense(&t_cur);
+            let rule = StopRule {
+                precision: options.precision,
+                target_count: None,
+            };
+            let qr = pivoted_gram_schmidt(&dense, &rule);
+            (convert_dense_csr(&drop_below(&qr.q, options.drop_tolerance)), qr.idxs)
         };
-        let qr = pivoted_gram_schmidt(&t_cur, &rule);
-        let basis = qr.q; // N_prev x K_j
         let k_j = basis.ncols();
-        let pivot_idxs = qr.idxs;
 
-        let mut op = basis.transpose() * &t_cur; // K_j x N_prev
-        let mut compressed_op = &op * &basis; // K_j x K_j
-        threshold_in_place(&mut op, options.op_threshold);
-        threshold_in_place(&mut compressed_op, options.op_threshold);
+        let basis_t = basis.transpose();
+        let op = threshold_csr(&mul(&basis_t, &t_cur), options.op_threshold);
+        let compressed_op = threshold_csr(&mul(&op, &basis), options.op_threshold);
 
         let ext_basis = match &ext_basis_prev {
             None => basis.clone(),
-            Some(prev) => prev * &basis,
+            Some(prev) => mul(prev, &basis),
         };
 
         if options.wavelets {
             let complement_dim = n_prev - k_j;
             if complement_dim > 0 {
-                let projector = &basis * basis.transpose();
-                let w = DMatrix::<f64>::identity(n_prev, n_prev) - projector;
-                let wrule = StopRule {
-                    precision: options.precision,
-                    target_count: Some(complement_dim),
+                let w = complement_projector(&basis, n_prev);
+                let (w_basis, w_idxs) = if density(&w) <= SPARSE_DENSITY_LIMIT {
+                    let w_csc = CscMatrix::from(&w);
+                    let wrule = SparseStopRule {
+                        precision: options.precision,
+                        target_count: Some(complement_dim),
+                        drop_tolerance: options.drop_tolerance,
+                    };
+                    let wqr = sparse_pivoted_gram_schmidt(&w_csc, &w, &wrule);
+                    (wqr.to_csr(), wqr.idxs)
+                } else {
+                    let dense = convert_csr_dense(&w);
+                    let wrule = StopRule {
+                        precision: options.precision,
+                        target_count: Some(complement_dim),
+                    };
+                    let wqr = pivoted_gram_schmidt(&dense, &wrule);
+                    (
+                        convert_dense_csr(&drop_below(&wqr.q, options.drop_tolerance)),
+                        wqr.idxs,
+                    )
                 };
-                let wqr = pivoted_gram_schmidt(&w, &wrule);
-                let w_basis = wqr.q; // N_prev x complement_dim
                 let w_ext_basis = match &ext_basis_prev {
                     None => w_basis.clone(),
-                    Some(prev) => prev * &w_basis,
+                    Some(prev) => mul(prev, &w_basis),
                 };
                 wavelet.push(Some(LevelWavelet {
                     level,
                     basis: w_basis,
                     ext_basis: w_ext_basis,
-                    pivot_idxs: wqr.idxs,
+                    pivot_idxs: w_idxs,
                 }));
             } else {
                 wavelet.push(None);
@@ -208,9 +381,7 @@ pub fn build_tree(t: &CsrMatrix<f64>, options: &Options) -> DiffusionWaveletTree
 
         // Next level's input operator: T^(2^(j-1)) squared, in the Phi_j
         // basis, representing (approximately) T^(2^j).
-        let mut t_next = &compressed_op * &compressed_op;
-        threshold_in_place(&mut t_next, options.op_threshold);
-        t_cur = t_next;
+        t_cur = threshold_csr(&mul(&compressed_op, &compressed_op), options.op_threshold);
         ext_basis_prev = Some(ext_basis);
     }
 

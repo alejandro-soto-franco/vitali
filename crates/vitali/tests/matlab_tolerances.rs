@@ -58,6 +58,7 @@ fn circle_tree() -> vitali::diffusion_wavelets::DiffusionWaveletTree {
         op_threshold: 1e-10,
         stop_fcns: 2,
         wavelets: true,
+        drop_tolerance: 0.0,
     };
     build_tree(&t4_sparse, &options)
 }
@@ -68,7 +69,7 @@ fn scaling_bases_are_orthonormal() {
     let mut worst = 0.0_f64;
     let mut levels = 0;
     for level in &tree.scaling {
-        let b = &level.ext_basis;
+        let b = &level.ext_basis_dense();
         if b.ncols() == 0 {
             continue;
         }
@@ -91,8 +92,8 @@ fn scaling_spaces_are_nested() {
     let mut worst = 0.0_f64;
     let mut pairs = 0;
     for w in tree.scaling.windows(2) {
-        let a = &w[0].ext_basis;
-        let b = &w[1].ext_basis;
+        let a = &w[0].ext_basis_dense();
+        let b = &w[1].ext_basis_dense();
         if a.ncols() == 0 || b.ncols() == 0 {
             continue;
         }
@@ -116,8 +117,8 @@ fn wavelets_are_orthogonal_to_scaling() {
     let mut levels = 0;
     for (scaling, wavelet) in tree.scaling.iter().zip(tree.wavelet.iter()) {
         let Some(wavelet) = wavelet else { continue };
-        let p = &scaling.ext_basis;
-        let w = &wavelet.ext_basis;
+        let p = &scaling.ext_basis_dense();
+        let w = &wavelet.ext_basis_dense();
         if p.ncols() == 0 || w.ncols() == 0 {
             continue;
         }
@@ -143,13 +144,14 @@ fn compressed_operator_equals_the_power_of_t() {
         op_threshold: 0.0,
         stop_fcns: 2,
         wavelets: false,
+        drop_tolerance: 0.0,
     };
     let tree = build_tree(&t_sparse, &options);
 
     let mut reports = Vec::new();
     for level in tree.scaling.iter().take(5) {
-        let b = &level.ext_basis;
-        let c = &level.compressed_op;
+        let b = &level.ext_basis_dense();
+        let c = &level.compressed_op_dense();
         if b.ncols() == 0 || c.ncols() == 0 {
             continue;
         }

@@ -63,6 +63,7 @@ fn scaling_tree_matches_the_oracle_dimensions_and_identities() {
         op_threshold: 0.0,
         stop_fcns: 10,
         wavelets: false,
+        drop_tolerance: 0.0,
     };
     let tree = build_tree(&t_sparse, &options);
 
@@ -89,11 +90,12 @@ fn scaling_tree_matches_the_oracle_dimensions_and_identities() {
     let mut worst_ortho = 0.0_f64;
     let mut worst_nesting = 0.0_f64;
     let mut worst_power = 0.0_f64;
-    let mut prev_ext_basis: Option<&DMatrix<f64>> = None;
+    let mut prev_ext_basis: Option<DMatrix<f64>> = None;
 
     for (j, level) in tree.scaling.iter().enumerate() {
         let n = level.level;
-        let b = &level.ext_basis;
+        let b = level.ext_basis_dense();
+        let b = &b;
 
         // Orthonormality: ||B'B - I||_F.
         let gram = b.transpose() * b;
@@ -107,7 +109,7 @@ fn scaling_tree_matches_the_oracle_dimensions_and_identities() {
 
         // Nesting: the coarser (later) basis projected onto the previous
         // (finer) one should leave nothing over, ||B_{j+1} - B_j(B_j'B_{j+1})||_F.
-        if let Some(prev) = prev_ext_basis {
+        if let Some(prev) = prev_ext_basis.as_ref() {
             let residual = b - prev * (prev.transpose() * b);
             let nesting = residual.norm();
             worst_nesting = worst_nesting.max(nesting);
@@ -116,14 +118,14 @@ fn scaling_tree_matches_the_oracle_dimensions_and_identities() {
                 "level {n}: nesting residual {nesting:.3e} too large"
             );
         }
-        prev_ext_basis = Some(b);
+        prev_ext_basis = Some(b.clone());
 
         // Dyadic power identity: the compressed operator equals B' T^(2^(j-1)) B.
         let power_of_two = 1usize << (n - 1);
         let t_pow = matrix_power(&t_oracle, power_of_two);
         let projected = b.transpose() * &t_pow * b;
         let denom = projected.norm().max(1.0);
-        let power_residual = (&level.compressed_op - &projected).norm() / denom;
+        let power_residual = (&level.compressed_op_dense() - &projected).norm() / denom;
         worst_power = worst_power.max(power_residual);
 
         // The residual grows geometrically with depth (more dyadic doublings
@@ -153,6 +155,7 @@ fn wavelet_tree_matches_the_oracle_dimensions() {
         op_threshold: 1e-10,
         stop_fcns: 2,
         wavelets: true,
+        drop_tolerance: 0.0,
     };
     let tree = build_tree(&t4_sparse, &options);
 

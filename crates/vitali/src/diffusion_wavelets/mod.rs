@@ -6,7 +6,8 @@
 //! operator and returns the scaling and wavelet subspaces at every level,
 //! each expressed in the original (delta) basis.
 
-mod gram_schmidt;
+pub(crate) mod gram_schmidt;
+mod sparse_gram_schmidt;
 mod tree;
 
 pub use tree::{

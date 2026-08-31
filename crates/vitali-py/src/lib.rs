@@ -345,22 +345,22 @@ impl PyLevelScaling {
     /// This level's basis in the previous level's basis.
     #[getter]
     fn basis<'py>(&self, py: Python<'py>) -> Bound<'py, PyArray2<f64>> {
-        matrix_as_is(py, &self.inner.basis)
+        matrix_as_is(py, &self.inner.basis_dense())
     }
     /// This level's basis in the original delta basis.
     #[getter]
     fn ext_basis<'py>(&self, py: Python<'py>) -> Bound<'py, PyArray2<f64>> {
-        matrix_as_is(py, &self.inner.ext_basis)
+        matrix_as_is(py, &self.inner.ext_basis_dense())
     }
     /// The diffusion operator projected onto the new basis from the left.
     #[getter]
     fn op<'py>(&self, py: Python<'py>) -> Bound<'py, PyArray2<f64>> {
-        matrix_as_is(py, &self.inner.op)
+        matrix_as_is(py, &self.inner.op_dense())
     }
     /// The compressed operator, representing `T^(2^(level-1))`.
     #[getter]
     fn compressed_op<'py>(&self, py: Python<'py>) -> Bound<'py, PyArray2<f64>> {
-        matrix_as_is(py, &self.inner.compressed_op)
+        matrix_as_is(py, &self.inner.compressed_op_dense())
     }
     #[getter]
     fn pivot_indices(&self) -> Vec<usize> {
@@ -395,11 +395,11 @@ impl PyLevelWavelet {
     }
     #[getter]
     fn basis<'py>(&self, py: Python<'py>) -> Bound<'py, PyArray2<f64>> {
-        matrix_as_is(py, &self.inner.basis)
+        matrix_as_is(py, &self.inner.basis_dense())
     }
     #[getter]
     fn ext_basis<'py>(&self, py: Python<'py>) -> Bound<'py, PyArray2<f64>> {
-        matrix_as_is(py, &self.inner.ext_basis)
+        matrix_as_is(py, &self.inner.ext_basis_dense())
     }
     #[getter]
     fn pivot_indices(&self) -> Vec<usize> {
@@ -485,7 +485,9 @@ impl PyDiffusionWaveletTree {
     stop_fcns = 1,
     wavelets = true,
     sparsity_threshold = 0.0,
+    drop_tolerance = 0.0,
 ))]
+#[allow(clippy::too_many_arguments)]
 fn diffusion_wavelets_build(
     operator: PyReadonlyArray2<'_, f64>,
     levels: usize,
@@ -494,6 +496,7 @@ fn diffusion_wavelets_build(
     stop_fcns: usize,
     wavelets: bool,
     sparsity_threshold: f64,
+    drop_tolerance: f64,
 ) -> PyResult<PyDiffusionWaveletTree> {
     let a = operator.as_array();
     let (r, c) = (a.shape()[0], a.shape()[1]);
@@ -515,7 +518,7 @@ fn diffusion_wavelets_build(
         }
     }
     let t = CsrMatrix::from(&coo);
-    build_from_csr(t, levels, precision, op_threshold, stop_fcns, wavelets)
+    build_from_csr(t, levels, precision, op_threshold, stop_fcns, wavelets, drop_tolerance)
 }
 
 /// Builds a diffusion wavelet tree from a CSR operator, given as the three
@@ -532,6 +535,7 @@ fn diffusion_wavelets_build(
     op_threshold = 0.0,
     stop_fcns = 1,
     wavelets = true,
+    drop_tolerance = 0.0,
 ))]
 #[allow(clippy::too_many_arguments)]
 fn diffusion_wavelets_build_csr(
@@ -544,6 +548,7 @@ fn diffusion_wavelets_build_csr(
     op_threshold: f64,
     stop_fcns: usize,
     wavelets: bool,
+    drop_tolerance: f64,
 ) -> PyResult<PyDiffusionWaveletTree> {
     let (rows, cols) = shape;
     if rows != cols {
@@ -556,9 +561,10 @@ fn diffusion_wavelets_build_csr(
     let row_offsets: Vec<usize> = indptr.as_array().iter().map(|&i| i as usize).collect();
     let t = CsrMatrix::try_from_csr_data(rows, cols, row_offsets, col_idx, values)
         .map_err(|e| PyValueError::new_err(format!("invalid CSR data: {e}")))?;
-    build_from_csr(t, levels, precision, op_threshold, stop_fcns, wavelets)
+    build_from_csr(t, levels, precision, op_threshold, stop_fcns, wavelets, drop_tolerance)
 }
 
+#[allow(clippy::too_many_arguments)]
 fn build_from_csr(
     t: CsrMatrix<f64>,
     levels: usize,
@@ -566,6 +572,7 @@ fn build_from_csr(
     op_threshold: f64,
     stop_fcns: usize,
     wavelets: bool,
+    drop_tolerance: f64,
 ) -> PyResult<PyDiffusionWaveletTree> {
     if levels == 0 {
         return Err(PyValueError::new_err("levels must be positive"));
@@ -576,6 +583,7 @@ fn build_from_csr(
         op_threshold,
         stop_fcns,
         wavelets,
+        drop_tolerance,
     };
     Ok(PyDiffusionWaveletTree {
         inner: dw::build_tree(&t, &options),

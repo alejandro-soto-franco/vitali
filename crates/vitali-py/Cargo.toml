@@ -14,7 +14,7 @@ name       = "_core"
 crate-type = ["cdylib"]
 
 [dependencies]
-vitali          = { path = "../vitali", version = "0.1.0" }
+vitali          = { path = "../vitali", version = "0.2.0" }
 nalgebra        = { workspace = true }
 nalgebra-sparse = { workspace = true }
 pyo3            = { workspace = true }
