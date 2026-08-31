@@ -2,7 +2,7 @@
 //! into a complete geometric multi-resolution analysis.
 
 use crate::gmra::local_pca::{local_pca, min_dim_for_threshold};
-use crate::gmra::partition::build_partition;
+use crate::gmra::partition::{PartitionTree, build_partition};
 use crate::gmra::wavelets::construct_wavelet;
 use nalgebra::{DMatrix, DVector};
 
@@ -125,11 +125,34 @@ impl GmraTree {
 }
 
 /// Builds a geometric multi-resolution analysis of the columns of `points`
-/// (`D x N`, each column one point).
+/// (`D x N`, each column one point), partitioning them with this crate's own
+/// principal-direction divisive rule.
 pub fn build(points: &DMatrix<f64>, options: &Options) -> GmraTree {
+    let partition = build_partition(points, options.min_leaf_size);
+    build_with_partition(points, options, &partition)
+}
+
+/// Builds a geometric multi-resolution analysis over a partition supplied by
+/// the caller, rather than over this crate's own.
+///
+/// Everything after the partition is unchanged: local PCA at every node, the
+/// scaling dimension chosen by the same rules, and geometric wavelets against
+/// each parent. `options.min_leaf_size` is unused here, since the partition is
+/// already fixed.
+///
+/// The reference MATLAB distribution takes a partition the same way (its
+/// `GMRA.m` reads one from a parent vector), so supplying one is what lets two
+/// implementations be compared on identical cells, with the partitioner taken
+/// out of the comparison. It is also the way to drive the construction from a
+/// partition that encodes something the data alone does not, such as known
+/// class labels or a domain decomposition.
+pub fn build_with_partition(
+    points: &DMatrix<f64>,
+    options: &Options,
+    partition: &PartitionTree,
+) -> GmraTree {
     let d = points.nrows();
     let n = points.ncols();
-    let partition = build_partition(points, options.min_leaf_size);
 
     let mut nodes: Vec<GmraNode> = Vec::with_capacity(partition.nodes.len());
     for pnode in &partition.nodes {
@@ -222,6 +245,32 @@ mod tests {
                 node.id,
                 node.local_dim()
             );
+        }
+    }
+
+    #[test]
+    fn building_over_a_supplied_partition_matches_building_over_its_own() {
+        // `build` is `build_with_partition` over the partition this crate
+        // derives, so handing that same partition back must change nothing.
+        let points = crate::gmra::datasets::swiss_roll(600, 8, 3);
+        let options = Options {
+            min_leaf_size: 25,
+            manifold_dimension: Some(2),
+            ..Default::default()
+        };
+        let own = build(&points, &options);
+        let partition = build_partition(&points, options.min_leaf_size);
+        let supplied = build_with_partition(&points, &options, &partition);
+
+        assert_eq!(own.nodes.len(), supplied.nodes.len());
+        assert_eq!(own.root, supplied.root);
+        for (a, b) in own.nodes.iter().zip(supplied.nodes.iter()) {
+            assert_eq!(a.id, b.id);
+            assert_eq!(a.scale, b.scale);
+            assert_eq!(a.point_idxs, b.point_idxs);
+            assert_eq!(a.local_dim(), b.local_dim());
+            assert!((&a.centre - &b.centre).norm() < 1e-12);
+            assert!((&a.scal_basis - &b.scal_basis).norm() < 1e-12);
         }
     }
 

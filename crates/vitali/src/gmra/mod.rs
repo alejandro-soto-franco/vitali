@@ -14,11 +14,12 @@
 
 pub mod datasets;
 mod local_pca;
-mod partition;
+pub mod partition;
 mod transform;
 mod tree;
 mod wavelets;
 
-pub use tree::{GmraNode, GmraTree, Options, build};
+pub use partition::{PartitionNode, PartitionTree, build_partition};
+pub use tree::{GmraNode, GmraTree, Options, build, build_with_partition};
 
 pub use transform::reconstruct_all_scales;

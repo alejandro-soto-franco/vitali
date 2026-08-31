@@ -111,12 +111,22 @@ fn split_at_median(points: &DMatrix<f64>, idxs: &[usize]) -> Option<(Vec<usize>,
         col -= &centre;
     }
 
-    let svd = nalgebra::linalg::SVD::new(local.clone(), true, false);
-    let u = svd.u?;
-    if svd.singular_values.get(0).copied().unwrap_or(0.0) <= 1e-14 {
+    // Only the top direction is wanted, so this goes through the same Gram
+    // route local PCA uses rather than a full SVD of the block, which would
+    // compute every left singular vector to use one of them.
+    let (u, sigmas) = crate::gmra::local_pca::leading_left_singular_pairs(&local);
+    if sigmas.get(0).copied().unwrap_or(0.0) <= 1e-14 {
         return None;
     }
-    let direction = u.column(0);
+    // An eigenvector's sign is free, and it decides which half is which, so
+    // it is pinned here to keep a build reproducible.
+    let mut direction = u.column(0).into_owned();
+    let pivot = (0..direction.len())
+        .max_by(|&a, &b| direction[a].abs().total_cmp(&direction[b].abs()))
+        .expect("a node spans at least one dimension");
+    if direction[pivot] < 0.0 {
+        direction = -direction;
+    }
 
     let mut projections: Vec<(f64, usize)> = idxs
         .iter()
