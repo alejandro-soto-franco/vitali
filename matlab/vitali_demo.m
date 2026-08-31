@@ -16,7 +16,11 @@ vitali = py.importlib.import_module('vitali');
 fprintf("vitali %s\n\n", string(py.getattr(vitali, '__version__')));
 
 %% Geometric multi-resolution analysis on a 4-sphere in R^100.
-X = fromnumpy(py.vitali.datasets.d_sphere(int64(4000), int64(4), int64(100), int64(0)));
+% `datasets` is an object on the module rather than a submodule, so MATLAB
+% reaches it through getattr. Dotted access reads `py.vitali.datasets` as a
+% function call and errors.
+datasets = py.getattr(vitali, 'datasets');
+X = fromnumpy(datasets.d_sphere(int64(4000), int64(4), int64(100), int64(0)));
 fprintf("point cloud: %d points, %d features\n", size(X, 1), size(X, 2));
 
 tree = py.vitali.gmra(tonumpy(X), pyargs("min_leaf_size", int64(50)));
