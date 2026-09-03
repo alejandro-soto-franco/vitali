@@ -28,7 +28,7 @@ Documentation: [docs.rs](https://docs.rs/vitali)
 
 ```toml
 [dependencies]
-vitali = "0.1"
+vitali = "0.2"
 ```
 
 ```bash
@@ -197,7 +197,7 @@ dimension and the per-scale reconstruction error.
 
 ## Validation
 
-49 tests, 35 in Rust and 14 in Python. Diffusion wavelets are checked against the four
+56 tests, 42 in Rust and 14 in Python. Diffusion wavelets are checked against the four
 structural identities the construction is stated by, and against MATLAB-exported
 fixtures; `gmra` is checked against manifolds of known intrinsic dimension.
 
@@ -265,6 +265,30 @@ SwissRoll (d = 2): [0.390, 0.240, 0.179, 0.151, 0.102, 0.067, 0.035, 0.004]
 `cargo test -p vitali --release --test reconstruction -- --nocapture` prints all of
 these, and `crates/vitali/tests/` states the assertion behind each one.
 
+## Performance
+
+Five execution paths, timed on the same inputs against the reference MATLAB sources:
+`vitali` from Rust, from Python, from MATLAB in-process and out-of-process, and the
+reference itself. Protocol and reproduction steps in [`benchmarks/`](benchmarks/).
+
+GMRA, against the reference MATLAB, `N` points in `R^50`:
+
+| `N` | 1000 | 2000 | 4000 | 8000 | 16000 |
+|---|---|---|---|---|---|
+| speed ratio | 68x | 70x | 79x | 96x | 113x |
+
+Diffusion wavelets on a circle operator, against the reference MATLAB:
+
+| `N` | 256 | 512 | 1024 | 2048 |
+|---|---|---|---|---|
+| speed ratio | 17.3x | 11.4x | 8.8x | 6.7x |
+
+The ratio narrows with `N` because levels beyond the first fill in after squaring and run
+dense on both sides; see [`CHANGELOG.md`](CHANGELOG.md) for the sparse construction this
+crate uses on the levels that stay sparse, and `Options::drop_tolerance` for bounding that
+fill-in further. Rust, Python and MATLAB called through vitali agree with each other to
+within measurement noise at every size; the gap above is against the reference sources.
+
 ## Differences from the reference distribution
 
 **Partitioning.** The reference distribution partitions with METIS-based nested
@@ -307,6 +331,7 @@ docstring's behaviour passes `0.0` and a caller wanting the shipped behaviour pa
 crates/vitali/      the library, published to crates.io
 crates/vitali-py/   PyO3 bindings, published to PyPI as vitali
 matlab/             tonumpy, fromnumpy and a demo script
+benchmarks/         the five-execution-path timing protocol and results
 ```
 
 ## Prior art
