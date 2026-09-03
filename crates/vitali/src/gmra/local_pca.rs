@@ -110,7 +110,11 @@ pub(super) fn leading_left_singular_pairs(centred: &DMatrix<f64>) -> (DMatrix<f6
 /// Indices of `values` in decreasing order.
 fn descending(values: &DVector<f64>) -> Vec<usize> {
     let mut order: Vec<usize> = (0..values.len()).collect();
-    order.sort_by(|&a, &b| values[b].partial_cmp(&values[a]).expect("no NaN eigenvalue"));
+    order.sort_by(|&a, &b| {
+        values[b]
+            .partial_cmp(&values[a])
+            .expect("no NaN eigenvalue")
+    });
     order
 }
 
@@ -199,10 +203,7 @@ mod tests {
             let svd = nalgebra::linalg::SVD::new(centred.clone(), true, false);
             let mut expected: Vec<f64> = svd.singular_values.iter().copied().collect();
             expected.sort_by(|a, b| b.partial_cmp(a).expect("no NaN"));
-            let expected: Vec<f64> = expected
-                .iter()
-                .map(|s| s / (n as f64).sqrt())
-                .collect();
+            let expected: Vec<f64> = expected.iter().map(|s| s / (n as f64).sqrt()).collect();
 
             assert_eq!(pca.sigmas.len(), expected.len(), "D={d} N={n}");
             // Centring drops the rank to min(D, N - 1), so any singular value

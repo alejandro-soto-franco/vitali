@@ -35,13 +35,11 @@
 //! and a caller wanting the shipped behaviour passes `precision` itself.
 
 use crate::diffusion_wavelets::gram_schmidt::{StopRule, pivoted_gram_schmidt};
-use crate::diffusion_wavelets::sparse_gram_schmidt::{
-    SparseStopRule, sparse_pivoted_gram_schmidt,
-};
+use crate::diffusion_wavelets::sparse_gram_schmidt::{SparseStopRule, sparse_pivoted_gram_schmidt};
 use nalgebra::DMatrix;
-use nalgebra_sparse::{CscMatrix, CsrMatrix};
 use nalgebra_sparse::convert::serial::{convert_coo_csr, convert_csr_dense, convert_dense_csr};
 use nalgebra_sparse::coo::CooMatrix;
+use nalgebra_sparse::{CscMatrix, CsrMatrix};
 
 /// Construction options for [`build_tree`].
 #[derive(Clone, Debug)]
@@ -315,7 +313,10 @@ pub fn build_tree(t: &CsrMatrix<f64>, options: &Options) -> DiffusionWaveletTree
                 target_count: None,
             };
             let qr = pivoted_gram_schmidt(&dense, &rule);
-            (convert_dense_csr(&drop_below(&qr.q, options.drop_tolerance)), qr.idxs)
+            (
+                convert_dense_csr(&drop_below(&qr.q, options.drop_tolerance)),
+                qr.idxs,
+            )
         };
         let k_j = basis.ncols();
 

@@ -518,7 +518,15 @@ fn diffusion_wavelets_build(
         }
     }
     let t = CsrMatrix::from(&coo);
-    build_from_csr(t, levels, precision, op_threshold, stop_fcns, wavelets, drop_tolerance)
+    build_from_csr(
+        t,
+        levels,
+        precision,
+        op_threshold,
+        stop_fcns,
+        wavelets,
+        drop_tolerance,
+    )
 }
 
 /// Builds a diffusion wavelet tree from a CSR operator, given as the three
@@ -561,7 +569,15 @@ fn diffusion_wavelets_build_csr(
     let row_offsets: Vec<usize> = indptr.as_array().iter().map(|&i| i as usize).collect();
     let t = CsrMatrix::try_from_csr_data(rows, cols, row_offsets, col_idx, values)
         .map_err(|e| PyValueError::new_err(format!("invalid CSR data: {e}")))?;
-    build_from_csr(t, levels, precision, op_threshold, stop_fcns, wavelets, drop_tolerance)
+    build_from_csr(
+        t,
+        levels,
+        precision,
+        op_threshold,
+        stop_fcns,
+        wavelets,
+        drop_tolerance,
+    )
 }
 
 #[allow(clippy::too_many_arguments)]
