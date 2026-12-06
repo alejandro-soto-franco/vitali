@@ -1,8 +1,8 @@
-//! The acceptance test for Milestone 1: reproduce, in Rust, the four
+//! Reproduces, in Rust, the four
 //! structural checks `mtb_run_dw.m`'s `circle_tree()` ran against its own
 //! MATLAB-built tree, using the identical recipe and the identical assert
 //! thresholds, then report the worst residual actually achieved so it can
-//! be compared against the MATLAB figures recorded in `FINDINGS.md`
+//! be compared against the MATLAB figures
 //! (orthonormality 2.22e-15, nesting 2.89e-15, complement 6.02e-16,
 //! compressed-operator identity under 5e-15).
 //!
