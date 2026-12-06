@@ -13,7 +13,7 @@
 //! and Computational Harmonic Analysis, 2012).
 //!
 //! [`diffusion_wavelets`] builds an orthonormal multiresolution directly
-//! from a diffusion operator, by rank-revealing Gram-Schmidt on the
+//! from a diffusion operator, by rank-revealing Gram–Schmidt on the
 //! operator's columns, compression onto the resulting basis, and dyadic
 //! squaring (Coifman and Maggioni, *Diffusion wavelets*, Applied and
 //! Computational Harmonic Analysis, 2006).

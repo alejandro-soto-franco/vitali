@@ -16,7 +16,7 @@ pub struct LocalPca {
     /// ordered by decreasing singular value. Matches `gMRA.ScalBasis{node}`'s
     /// row-per-direction convention in the reference distribution.
     pub basis: DMatrix<f64>,
-    /// All singular values of the centred data (not just the kept ones),
+    /// All singular values of the centred data (the kept ones and the rest),
     /// in decreasing order, scaled by `1/sqrt(size)` as `local_SVD_analysis.m`
     /// does so thresholds compare like with like across node sizes.
     pub sigmas: DVector<f64>,

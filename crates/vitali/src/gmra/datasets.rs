@@ -2,7 +2,7 @@
 //! that the scaling dimension GMRA recovers matches the manifold's true
 //! dimension. Named after the cases the reference distribution's own
 //! examples use (`D-Sphere`, `D-Cube`, `SwissRoll`, `S-Manifold`), but
-//! independently generated here, not ported from the reference sources:
+//! independently generated here and not ported from the reference sources:
 //! exact per-point agreement with a MATLAB run is not the goal, recovering
 //! the same intrinsic dimension from independently generated data is.
 

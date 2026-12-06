@@ -1,4 +1,4 @@
-//! Column-pivoted modified Gram-Schmidt with reorthogonalisation.
+//! Column-pivoted modified Gram–Schmidt with reorthogonalisation.
 //!
 //! This is the rank-revealing orthogonalisation step diffusion wavelets use
 //! at every level: greedily pick the remaining column of largest norm,
@@ -18,7 +18,7 @@
 
 use nalgebra::DMatrix;
 
-/// The result of a pivoted Gram-Schmidt pass.
+/// The result of a pivoted Gram–Schmidt pass.
 pub struct PivotedQr {
     /// The chosen, mutually orthonormal columns, `rows(a) x chosen.len()`.
     pub q: DMatrix<f64>,
@@ -37,7 +37,7 @@ pub struct StopRule {
     pub target_count: Option<usize>,
 }
 
-/// Column-pivoted modified Gram-Schmidt with one reorthogonalisation pass.
+/// Column-pivoted modified Gram–Schmidt with one reorthogonalisation pass.
 ///
 /// Greedily selects, from the columns of `a`, the column of largest current
 /// residual norm, orthogonalises it against the columns already chosen
@@ -96,7 +96,7 @@ pub fn pivoted_gram_schmidt(a: &DMatrix<f64>, rule: &StopRule) -> PivotedQr {
         // `gsqr.m` takes `sqrt(abs(Norms(i)^2 - ip^2))`, not
         // `sqrt(max(Norms(i)^2 - ip^2, 0))`: near the stopping precision the
         // subtraction can go slightly negative from rounding, and `abs`
-        // (rather than clamping to exactly zero) is what the reference
+        // (with no clamp to exactly zero) is what the reference
         // implementation does with that residue. The two agree away from a
         // precision boundary; matched here since it is what one more column
         // being included or not, right at the boundary, comes down to.

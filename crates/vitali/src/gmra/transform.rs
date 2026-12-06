@@ -1,6 +1,6 @@
 //! Reconstruction at every scale of a geometric multi-resolution tree.
 //!
-//! # Why this reconstructs directly rather than by summing wavelet detail
+//! # Direct reconstruction
 //!
 //! The reference distribution's inverse transform reconstructs a point at
 //! scale `j` by summing wavelet detail along the path from the root:
@@ -112,8 +112,7 @@ mod tests {
     fn the_finest_scale_matches_direct_leaf_reconstruction() {
         // The finest scale's reconstruction is, by construction, each
         // point's own leaf doing the projection: confirm the two really
-        // do agree, rather than drifting apart as the wavelet-sum
-        // formulation this module used to use did.
+        // do agree. The wavelet-sum formulation drifted apart.
         let points = d_sphere(400, 3, 10, 7);
         let tree = build(
             &points,

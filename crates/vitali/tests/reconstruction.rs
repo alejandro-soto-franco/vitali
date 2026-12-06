@@ -13,7 +13,7 @@
 //! elsewhere in this reference distribution's own toolbox), an
 //! independent `f64` implementation built by a different route should
 //! reconstruct D-Cube exactly and monotonically too. If it does not, that
-//! would point at the construction rather than at floating-point
+//! would point at the construction and away from floating-point
 //! precision. This test reports which one is observed.
 //!
 //! `manifold_dimension` is set to the manifold's true dimension for every
@@ -21,8 +21,8 @@
 //! synthetic manifolds (`GenerateData_and_SetParameters.m` sets
 //! `GMRAopts.ManifoldDimension` to the known dimension for exactly these
 //! cases): every internal node is then guaranteed a scaling basis of the
-//! true rank, rather than whatever an adaptive 50%-energy threshold
-//! happens to keep. Without it, D-Cube's non-leaf nodes can legitimately
+//! true rank. An adaptive 50%-energy threshold
+//! can keep fewer. Without the fixed dimension, D-Cube's non-leaf nodes can legitimately
 //! keep as few as half the true dimension under the reference
 //! distribution's own adaptive-threshold default (`threshold0 = 0.5`) and
 //! reconstruct with a large, non-monotone error even in `f64`, on exactly

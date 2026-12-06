@@ -19,9 +19,9 @@
 //! ```
 //!
 //! The assert thresholds below (`1e-8`, `1e-6`, `1e-8`, `1e-8`) are
-//! `mtb_run_dw.m`'s own bounds, not the tighter figures it happened to
-//! measure: those figures are printed, not encoded as pass/fail lines, so
-//! a tolerance is not being loosened to make this test pass.
+//! `mtb_run_dw.m`'s own bounds. The tighter figures it happened to
+//! measure are printed and are not pass/fail lines, so
+//! no tolerance is loosened to make this test pass.
 
 use nalgebra::DMatrix;
 use nalgebra_sparse::convert::serial::{convert_csr_dense, convert_dense_csr};

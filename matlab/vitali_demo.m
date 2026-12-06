@@ -16,7 +16,7 @@ vitali = py.importlib.import_module('vitali');
 fprintf("vitali %s\n\n", string(py.getattr(vitali, '__version__')));
 
 %% Geometric multi-resolution analysis on a 4-sphere in R^100.
-% `datasets` is an object on the module rather than a submodule, so MATLAB
+% `datasets` is an object on the module and is no submodule, so MATLAB
 % reaches it through getattr. Dotted access reads `py.vitali.datasets` as a
 % function call and errors.
 datasets = py.getattr(vitali, 'datasets');

@@ -112,7 +112,7 @@ fn split_at_median(points: &DMatrix<f64>, idxs: &[usize]) -> Option<(Vec<usize>,
     }
 
     // Only the top direction is wanted, so this goes through the same Gram
-    // route local PCA uses rather than a full SVD of the block, which would
+    // route local PCA uses. A full SVD of the block would
     // compute every left singular vector to use one of them.
     let (u, sigmas) = crate::gmra::local_pca::leading_left_singular_pairs(&local);
     if sigmas.get(0).copied().unwrap_or(0.0) <= 1e-14 {

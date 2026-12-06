@@ -5,8 +5,8 @@
 //! result for these cases is already measured and is this test's target;
 //! see the reference distribution's own GMRA validation notes.
 //!
-//! Data here is generated independently (`vitali::gmra::datasets`), not ported
-//! from the reference distribution's generator, so this checks that the
+//! Data here is generated independently (`vitali::gmra::datasets`) and is not ported
+//! from the reference distribution's generator. This checks that the
 //! construction recovers the right dimension on data of known dimension,
 //! not that it reproduces a specific MATLAB run number for number.
 

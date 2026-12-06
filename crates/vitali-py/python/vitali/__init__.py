@@ -8,7 +8,7 @@ cloud: a tree partition, a local PCA scaling basis and centre at every
 node, and a geometric wavelet basis relating each node to its parent.
 
 ``diffusion_wavelets`` builds an orthonormal multiresolution directly from
-a diffusion operator, by rank-revealing Gram-Schmidt on the operator's
+a diffusion operator, by rank-revealing Gram–Schmidt on the operator's
 columns, compression onto the resulting basis, and dyadic squaring.
 
 Point clouds are ``(n_points, n_features)`` here, following scikit-learn.

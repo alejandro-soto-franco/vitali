@@ -1,4 +1,4 @@
-//! Column-pivoted modified Gram-Schmidt on a sparse matrix.
+//! Column-pivoted modified Gram–Schmidt on a sparse matrix.
 //!
 //! Uses the selection rule and the two orthogonalisation sweeps of the dense
 //! pass in [`super::gram_schmidt`]. Every vector stays sparse and every inner
@@ -40,7 +40,7 @@ impl SparseVec {
     }
 }
 
-/// The result of a sparse pivoted Gram-Schmidt pass.
+/// The result of a sparse pivoted Gram–Schmidt pass.
 pub struct SparsePivotedQr {
     /// The chosen, mutually orthonormal columns, in pivot order.
     pub q: Vec<SparseVec>,
@@ -90,7 +90,7 @@ pub struct SparseStopRule {
 }
 
 /// A dense scratch vector with the indices it has touched, so an operation
-/// costs the size of its own support rather than the dimension.
+/// costs the size of its own support.
 struct Accumulator {
     values: Vec<f64>,
     occupied: Vec<bool>,
@@ -141,12 +141,12 @@ impl Accumulator {
     }
 }
 
-/// Column-pivoted modified Gram-Schmidt with one reorthogonalisation pass,
+/// Column-pivoted modified Gram–Schmidt with one reorthogonalisation pass,
 /// on a sparse matrix.
 ///
 /// `a_csc` and `a_csr` are the same matrix in both orderings: the column view
 /// supplies each candidate column, the row view makes the norm downdate cost
-/// the support of the chosen vector rather than the number of columns.
+/// the support of the chosen vector, which is smaller than the number of columns.
 pub fn sparse_pivoted_gram_schmidt(
     a_csc: &CscMatrix<f64>,
     a_csr: &CsrMatrix<f64>,
@@ -265,7 +265,7 @@ pub fn sparse_pivoted_gram_schmidt(
 
         // Downdate the remaining norms. Walking the rows in the chosen
         // vector's support reaches exactly the columns whose norm can change,
-        // instead of taking an inner product against every column.
+        // so no inner product runs against the other columns.
         downdate.clear();
         for (&i, &x) in q_new.idxs.iter().zip(q_new.vals.iter()) {
             let row = a_csr.row(i);
@@ -278,7 +278,7 @@ pub fn sparse_pivoted_gram_schmidt(
                 continue;
             }
             let ip = downdate.values[j];
-            // `gsqr.m` takes sqrt(abs(...)) rather than clamping at zero; the
+            // `gsqr.m` takes sqrt(abs(...)) with no clamp at zero; the
             // two agree away from a precision boundary, and this is what one
             // more column being included or not comes down to right at it.
             let updated = norms[j] * norms[j] - ip * ip;

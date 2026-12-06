@@ -3,7 +3,7 @@
 An exponent is the slope of log(time) against log(N), fitted by least squares
 over the sizes a leg actually ran. It is an empirical statement about this
 machine and these sizes, and it is the only complexity claim in the note that
-comes from measurement rather than from reading the source.
+comes from measurement.
 """
 
 from __future__ import annotations

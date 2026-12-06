@@ -80,7 +80,7 @@ basis.
 
 **Diffusion wavelets** [\[3\]](#ref-3) build an orthonormal multiresolution from a
 diffusion operator and use no fixed mother wavelet to translate and dilate.
-Rank-revealing Gram-Schmidt on the operator's columns gives a scaling basis. The
+Rank-revealing Gram–Schmidt on the operator's columns gives a scaling basis. The
 operator is compressed onto that basis and squared to represent the next dyadic power,
 and the cycle repeats.
 
@@ -300,7 +300,7 @@ detail along the root-to-leaf path, corrected at every step by a tangential-corr
 mechanism (`addTangentialCorrections`, its own default) that keeps the accumulated sum
 matching each node's own direct local PCA reconstruction. Without that correction
 the accumulated sum drifts, because the local PCA planes of two nodes are not nested in
-general, unlike the scaling spaces of diffusion wavelets. An early build of the
+general. The scaling spaces of diffusion wavelets are nested. An early build of the
 wavelet-sum reconstruction here had 26 times the error of the same node's direct
 reconstruction at the finest scale (0.66 against 0.025 relative error) on curved test
 data, and the gap grew with depth. Reproducing that bookkeeping (`ScalBasisChange`,

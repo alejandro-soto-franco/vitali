@@ -29,7 +29,7 @@ pub struct Options {
     /// Default in the reference distribution: `50`.
     pub max_dim: usize,
     /// When set, every non-leaf node uses exactly this many scaling
-    /// dimensions instead of the adaptive `internal_threshold` rule;
+    /// dimensions and skips the adaptive `internal_threshold` rule;
     /// leaves still use `leaf_threshold` regardless. Matches
     /// `opts.ManifoldDimension` in the reference distribution, which its
     /// own synthetic-manifold test driver sets to the manifold's known
@@ -133,7 +133,7 @@ pub fn build(points: &DMatrix<f64>, options: &Options) -> GmraTree {
 }
 
 /// Builds a geometric multi-resolution analysis over a partition supplied by
-/// the caller, rather than over this crate's own.
+/// the caller. The crate's own partition is not used.
 ///
 /// Everything after the partition is unchanged: local PCA at every node, the
 /// scaling dimension chosen by the same rules, and geometric wavelets against

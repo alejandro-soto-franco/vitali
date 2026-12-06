@@ -6,12 +6,12 @@
 //!
 //! Given a diffusion operator `T` on `R^{N_0}` (the "delta basis", one
 //! coordinate per point), level 1 orthogonalises the columns of `T` by
-//! column-pivoted Gram-Schmidt to a precision `precision`, producing an
+//! column-pivoted Gram–Schmidt to a precision `precision`, producing an
 //! orthonormal scaling basis `Phi_1` (`Basis_1`, `N_0 x K_1`). The operator
 //! compressed to that basis is `T1_1 = Basis_1' * T * Basis_1`
 //! (`K_1 x K_1`), which represents `T^1` in the `Phi_1` basis. Squaring
 //! `T1_1` gives a `K_1 x K_1` operator representing (approximately) `T^2`,
-//! which becomes the input to level 2's Gram-Schmidt, and so on: level `j`'s
+//! which becomes the input to level 2's Gram–Schmidt, and so on: level `j`'s
 //! compressed operator represents `T^(2^(j-1))`.
 //!
 //! Each level's basis is also expressed in the original delta basis by the
@@ -53,7 +53,7 @@ pub struct Options {
     /// level: entries with absolute value at or below this are zeroed.
     /// `0.0` disables thresholding entirely: `DWPTree.m` checks
     /// `if Options.OpThreshold > 0.0` before applying it, so an exact-zero
-    /// threshold skips the operation instead of thresholding at zero.
+    /// threshold skips the operation.
     pub op_threshold: f64,
     /// Stop building further levels once the current level's operator has
     /// this many columns or fewer.
@@ -187,7 +187,7 @@ fn density(m: &CsrMatrix<f64>) -> f64 {
 /// operator has filled to roughly half and the sparse pass is slower than
 /// dense. Squaring doubles the bandwidth per level, so a larger operator
 /// keeps more levels on the cheap side of this line, which is why the gain
-/// grows with `N` rather than staying a constant factor.
+/// grows with `N`.
 const SPARSE_DENSITY_LIMIT: f64 = 0.25;
 
 /// Product of two sparse matrices, computed in whichever representation is
@@ -282,7 +282,7 @@ impl DiffusionWaveletTree {
 /// `t` is the operator in the original (delta) basis, and it is kept sparse
 /// from end to end: the orthogonalisation, the compression and the dyadic
 /// squaring all run on sparse representations, so a local operator costs its
-/// support rather than its dimension. [`Options::drop_tolerance`] bounds the
+/// support. [`Options::drop_tolerance`] bounds the
 /// fill-in that squaring introduces.
 pub fn build_tree(t: &CsrMatrix<f64>, options: &Options) -> DiffusionWaveletTree {
     let mut t_cur: CsrMatrix<f64> = t.clone();
