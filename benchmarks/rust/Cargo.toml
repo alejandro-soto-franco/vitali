@@ -1,5 +1,5 @@
-# Its own workspace: the benchmark is not part of the published library, and
-# `cargo test --workspace` at the repository root should not build it.
+# A separate workspace. The benchmark is not part of the published library and
+# `cargo test --workspace` at the repository root does not build it.
 [workspace]
 
 [package]

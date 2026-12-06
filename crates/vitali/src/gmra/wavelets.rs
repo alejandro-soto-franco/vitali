@@ -2,7 +2,7 @@
 //!
 //! Mirrors the `PredictorType: 'none'`, non-sparsifying, non-orthogonalising
 //! branch of `construct_localGeometricWavelets.m`: the wavelet basis at a
-//! node captures the ambient directions its own scaling basis carries that
+//! node captures the ambient directions of its own scaling basis that
 //! the parent's scaling basis does not, and the wavelet translation
 //! constant captures the corresponding part of the centre shift.
 

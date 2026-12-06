@@ -116,8 +116,8 @@ fn main() {
     }
 
     // ---- per-call overhead ------------------------------------------------
-    // A cloud small enough that the construction is nearly free, timed many
-    // times. What separates the legs here is the cost of the boundary itself.
+    // A cloud small enough that the construction takes negligible time, timed
+    // many times. The legs differ only in the cost of the boundary.
     {
         let stem = data.join("dsphere_1000");
         if stem.with_extension("bin").exists() {

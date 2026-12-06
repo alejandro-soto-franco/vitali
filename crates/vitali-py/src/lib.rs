@@ -473,8 +473,8 @@ impl PyDiffusionWaveletTree {
 /// Builds a diffusion wavelet tree from a dense diffusion operator.
 ///
 /// `operator` is a square `(n, n)` array. Entries with absolute value at
-/// or below `sparsity_threshold` are dropped on the way in, which is how
-/// a dense array becomes the sparse operator the construction wants.
+/// or below `sparsity_threshold` are dropped on the way in, which turns
+/// a dense array into the sparse operator.
 #[pyfunction]
 #[pyo3(signature = (
     operator,

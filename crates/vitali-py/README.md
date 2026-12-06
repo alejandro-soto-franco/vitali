@@ -9,17 +9,15 @@ Multiscale geometric analysis of point clouds and of operators on them, in Rust.
 [![Tests](https://github.com/alejandro-soto-franco/vitali/actions/workflows/ci.yml/badge.svg)](https://github.com/alejandro-soto-franco/vitali/actions)
 [![MSRV](https://img.shields.io/badge/MSRV-1.85-blue.svg)](Cargo.toml)
 
-**vitali** puts multiresolution analysis on data that arrives as a point cloud or as an
-operator, where the geometry is whatever the samples say it is. Given a point cloud it
-builds a hierarchy of local affine charts; given a diffusion operator it builds an
-orthonormal multiresolution adapted to that operator. Both come out as plain matrices,
-from Rust, Python or MATLAB.
+**vitali** runs multiresolution analysis on a point cloud or on an operator. From a point
+cloud it builds a hierarchy of local affine charts. From a diffusion operator it builds an
+orthonormal multiresolution adapted to that operator. The results are plain matrices in
+Rust, Python and MATLAB.
 
-This package currently services two constructions, and **vitali is the first
-implementation of either in any package ecosystem**. Its scope is wider than those two:
-multiscale harmonic analysis on graphs, manifolds and point clouds has a body of
-constructions that exists only as unmaintained research code, and the intent is to keep
-bringing them into one maintained package under one calling convention. See
+vitali implements two constructions, geometric multi-resolution analysis and diffusion
+wavelets. Neither had an implementation in a package registry before. Other multiscale
+harmonic analysis constructions on graphs, manifolds and point clouds exist only as
+research code, and vitali is meant to collect them under one calling convention. See
 [Prior art](#prior-art).
 
 Documentation: [docs.rs](https://docs.rs/vitali)
@@ -70,7 +68,7 @@ distribution.
 
 ## Constructions
 
-| construction | input | what it gives you |
+| construction | input | output |
 |---|---|---|
 | `gmra` | a point cloud | tree partition, local PCA scaling basis and centre per node, geometric wavelets against the parent, per-scale reconstruction, intrinsic dimension |
 | `diffusion_wavelets` | a diffusion operator | orthonormal scaling and wavelet bases at every dyadic scale, expressed in the original basis and against the previous level, with the compressed operator at each level |
@@ -81,10 +79,10 @@ local PCA at every node, and relate each node to its parent by a geometric wavel
 basis.
 
 **Diffusion wavelets** [\[3\]](#ref-3) build an orthonormal multiresolution from a
-diffusion operator rather than from translates and dilates of a fixed mother wavelet.
-Rank-revealing Gram-Schmidt on the operator's columns gives a scaling basis, the
-operator is compressed onto it, the compressed operator is squared to represent the next
-dyadic power, and the process repeats.
+diffusion operator and use no fixed mother wavelet to translate and dilate.
+Rank-revealing Gram-Schmidt on the operator's columns gives a scaling basis. The
+operator is compressed onto that basis and squared to represent the next dyadic power,
+and the cycle repeats.
 
 The crate is named for the Vitali covering lemma. The greedy net that builds every scale
 of the `gmra` partition is a Vitali covering argument.
@@ -122,8 +120,8 @@ node.wavelet_basis   # the basis relating this node to its parent
 node.radius
 ```
 
-Diffusion wavelets take a dense array or any scipy sparse matrix, which is converted to
-CSR without ever being densified:
+Diffusion wavelets take a dense array or any scipy sparse matrix. A sparse matrix is
+converted to CSR and never densified:
 
 ```python
 import scipy.sparse as sp
@@ -137,25 +135,23 @@ tree.scaling()[0].ext_basis        # Phi_1 in the original delta basis
 tree.wavelet()[1].ext_basis        # Psi_2 in the original delta basis
 ```
 
-The package ships `py.typed` and a stub for the compiled module, so the whole API has
-type information in an editor.
+The package ships `py.typed` and a stub for the compiled module. Editors see types for
+the whole API.
 
 ## MATLAB
 
-MATLAB reaches vitali through its Python interface, so the Rust runs underneath without
-a MEX build. Point `pyenv` at an interpreter your MATLAB release supports, once per
+MATLAB calls vitali through its Python interface and needs no MEX build. Point `pyenv` at an interpreter your MATLAB release supports, once per
 machine:
 
 ```matlab
 pyenv(Version = "/path/to/python", ExecutionMode = "OutOfProcess");
 ```
 
-Out-of-process execution keeps the extension's libraries away from the ones MATLAB loads
-itself, and is the sensible default.
+Out-of-process execution isolates the extension's libraries from the ones MATLAB loads
+itself.
 
 Two conversions do all the work, and both are in `matlab/` in this repository.
-`tonumpy` respects MATLAB's column-major order, which is where a hand-written conversion
-usually goes wrong:
+`tonumpy` respects MATLAB's column-major order. Hand-written conversions often get this wrong:
 
 ```matlab
 addpath("matlab");
@@ -171,16 +167,16 @@ approx = fromnumpy(scales{end});   % back to a MATLAB double matrix
 err = norm(approx - X, "fro") / norm(X, "fro")
 ```
 
-Three points decide whether a call works:
+A call needs three things:
 
-- **Keyword arguments go through `pyargs`.** Every option is keyword-only.
-- **Integers need an explicit cast.** MATLAB numeric literals are doubles, and
+- Keyword arguments go through `pyargs`. Every option is keyword-only.
+- Integers need an explicit cast. MATLAB numeric literals are doubles, but
   `min_leaf_size`, `max_dim`, `levels`, `stop_fcns`, `manifold_dimension` and every
-  `seed` are integers. Pass `int64(50)`, never `50`.
-- **Orientation is transposed against the MATLAB toolboxes.** `GMRA.m` and `DWPTree.m`
+  `seed` are integers. Pass `int64(50)` for 50.
+- Orientation is transposed against the MATLAB toolboxes. `GMRA.m` and `DWPTree.m`
   take `D x N`, one column per point. vitali's Python surface takes
-  `(n_points, n_features)`. Data prepared by `GenerateData_and_SetParameters.m` passes
-  as `tonumpy(X.')`.
+  `(n_points, n_features)`. Data from `GenerateData_and_SetParameters.m` passes as
+  `tonumpy(X.')`.
 
 A diffusion operator goes across as a dense matrix:
 
@@ -197,9 +193,9 @@ dimension and the per-scale reconstruction error.
 
 ## Validation
 
-56 tests, 42 in Rust and 14 in Python. Diffusion wavelets are checked against the four
-structural identities the construction is stated by, and against MATLAB-exported
-fixtures; `gmra` is checked against manifolds of known intrinsic dimension.
+The 56 tests (42 in Rust, 14 in Python) check diffusion wavelets against the four
+structural identities that define the construction and against MATLAB-exported
+fixtures. They check `gmra` against manifolds of known intrinsic dimension.
 
 ### Structural identities of the diffusion wavelets
 
@@ -231,7 +227,7 @@ The reference distribution's own double-precision run on D-Cube reconstructs to 
 precision at every scale with no rise anywhere. Its single-precision run shows a
 non-monotone error rising to about 0.04 near the deepest scale. With
 `manifold_dimension` fixed at the true dimension (matching the reference distribution's
-own driver for these synthetic cases) and a leaf size comfortably above the dimension
+own driver for these synthetic cases) and a leaf size above the dimension
 being estimated locally (`min_leaf_size = 50` for 6-dimensional data), D-Cube at
 `N = 4000`, `D = 50` gives:
 
@@ -239,22 +235,20 @@ being estimated locally (`min_leaf_size = 50` for 6-dimensional data), D-Cube at
 [3.55e-16, 3.22e-16, 2.93e-16, 2.99e-16, 2.73e-16, 2.45e-16, 2.26e-16, 2.01e-16]
 ```
 
-Machine precision at every one of the eight scales, and no rise between consecutive
-scales above 1e-12, which is the threshold the test asserts. Variation between
-neighbouring scales sits at the 1e-18 level, which is rounding rather than a trend. That
-reproduces the reference distribution's double-precision finding independently and
-through a different partitioner, and supports reading the reported single-precision
-spike as an artefact of that floating-point path rather than a property of the
-construction.
+The error is at machine precision at all eight scales. No rise between consecutive
+scales exceeds 1e-12, the threshold the test asserts. Variation between neighbouring
+scales is at the 1e-18 level and shows no trend. This reproduces the reference
+distribution's double-precision result with a different partitioner. The reported
+single-precision spike is therefore an artefact of that floating-point path.
 
 A smaller leaf size (`min_leaf_size = 20`, twenty points for a 6-dimensional local PCA)
-reproduces a related, smaller artefact: one leaf under-samples and keeps rank 5 rather
-than 6, leaving every dimension-fixed internal scale at machine precision and the finest
-scale at 0.37% relative error. Both runs are kept as tests. The effect is small,
-explained, and specific to under-sampled local PCA.
+reproduces a smaller artefact: one leaf is under-sampled and keeps rank 5 where 6 is
+expected. Every dimension-fixed internal scale stays at machine precision and the finest
+scale has 0.37% relative error. Both runs are tests. The effect comes from an
+under-sampled local PCA.
 
-Curved data reconstructs approximately, with error decreasing by scale and settling
-above machine precision at the finest one. `N = 2000`, `D = 50`, `min_leaf_size = 20`,
+Curved data reconstructs approximately. The error falls with scale and settles above
+machine precision at the finest one. `N = 2000`, `D = 50`, `min_leaf_size = 20`,
 `manifold_dimension` fixed at the true dimension, seed 1:
 
 ```
@@ -263,13 +257,13 @@ SwissRoll (d = 2): [0.390, 0.240, 0.179, 0.151, 0.102, 0.067, 0.035, 0.004]
 ```
 
 `cargo test -p vitali --release --test reconstruction -- --nocapture` prints all of
-these, and `crates/vitali/tests/` states the assertion behind each one.
+these. The assertion behind each is in `crates/vitali/tests/`.
 
 ## Performance
 
-Five execution paths, timed on the same inputs against the reference MATLAB sources:
-`vitali` from Rust, from Python, from MATLAB in-process and out-of-process, and the
-reference itself. Protocol and reproduction steps in [`benchmarks/`](benchmarks/).
+Five execution paths are timed on the same inputs: `vitali` from Rust, from Python and
+from MATLAB in-process and out-of-process, plus the reference MATLAB sources. The protocol
+and reproduction steps are in [`benchmarks/`](benchmarks/).
 
 GMRA, against the reference MATLAB, `N` points in `R^50`:
 
@@ -284,46 +278,43 @@ Diffusion wavelets on a circle operator, against the reference MATLAB:
 | speed ratio | 17.3x | 11.4x | 8.8x | 6.7x |
 
 The ratio narrows with `N` because levels beyond the first fill in after squaring and run
-dense on both sides; see [`CHANGELOG.md`](CHANGELOG.md) for the sparse construction this
-crate uses on the levels that stay sparse, and `Options::drop_tolerance` for bounding that
-fill-in further. Rust, Python and MATLAB called through vitali agree with each other to
-within measurement noise at every size; the gap above is against the reference sources.
+dense on both sides. [`CHANGELOG.md`](CHANGELOG.md) describes the sparse construction used
+on the levels that stay sparse, and `Options::drop_tolerance` bounds the fill-in. Rust,
+Python and MATLAB called through vitali agree to within measurement noise at every size.
+The gap above is against the reference sources.
 
 ## Differences from the reference distribution
 
-**Partitioning.** The reference distribution partitions with METIS-based nested
+On partitioning, the reference distribution partitions with METIS-based nested
 dissection or a cover tree, both reached only through precompiled MEX binaries with no
 source in the distribution: `nesdis.mexa64` and `covertree.mexa64` do not load under GNU
 Octave (`'covertree' undefined near line 4`, checked directly). This crate recursively
 splits each node's points at the median of their projection onto the node's top local
-PCA direction, which is a principal-direction divisive partition tree. Node for node,
-reconstruction error and dimension counts here are not directly comparable against a run
-using either reference partitioner. The comparisons above are against independently
-generated data of known dimension, and against the reference distribution's own reported
-figures as a target range.
+PCA direction. The result is a principal-direction divisive partition tree. Node for node,
+reconstruction error and dimension counts differ from a run with either reference
+partitioner. The comparisons above use independently generated data of known dimension
+and take the reference distribution's reported figures as a target range.
 
-**Reconstruction.** The reference distribution's inverse transform accumulates wavelet
+On reconstruction, the reference distribution's inverse transform accumulates wavelet
 detail along the root-to-leaf path, corrected at every step by a tangential-correction
 mechanism (`addTangentialCorrections`, its own default) that keeps the accumulated sum
-aligned with each node's own direct local PCA reconstruction. Without that correction
-the accumulated sum drifts, because two nodes' independently computed local PCA planes
-are not nested in general, unlike diffusion wavelets' scaling spaces: an early build of
-the wavelet-sum reconstruction here measured 26x worse error at the finest scale than
-the same node's own direct reconstruction (0.66 against 0.025 relative error) on curved
-test data, worsening with depth. Reproducing that bookkeeping (`ScalBasisChange`,
+matching each node's own direct local PCA reconstruction. Without that correction
+the accumulated sum drifts, because the local PCA planes of two nodes are not nested in
+general, unlike the scaling spaces of diffusion wavelets. An early build of the
+wavelet-sum reconstruction here had 26 times the error of the same node's direct
+reconstruction at the finest scale (0.66 against 0.025 relative error) on curved test
+data, and the gap grew with depth. Reproducing that bookkeeping (`ScalBasisChange`,
 `ScalWavBasisChange`, `ScalCenterConsts`) is out of scope. `reconstruct_all_scales`
-instead reconstructs each scale directly from that scale's own node,
-`centre + Phi' Phi (x - centre)`, which is the value the tangential correction exists to
-make the accumulated sum equal. Wavelet bases and translation constants are still
-constructed and available on every node, for compression-oriented use.
+reconstructs each scale directly from that scale's own node,
+`centre + Phi' Phi (x - centre)`, the value the tangential correction makes the
+accumulated sum equal. Every node still has its wavelet basis and translation constants for compression.
 
-**Precision.** This crate is `f64` throughout. See the D-Cube result above.
+On precision, this crate is `f64` throughout. See the D-Cube result above.
 
-**`op_threshold`.** `DWPTree.m`'s docstring states that `OpThreshold` defaults to 0; its
+On `op_threshold`, `DWPTree.m`'s docstring states that `OpThreshold` defaults to 0; its
 shipped code defaults it to `Precision` when left unset. `Options::op_threshold` follows
-the shipped code as an explicit field with no implicit default, so a caller wanting the
-docstring's behaviour passes `0.0` and a caller wanting the shipped behaviour passes
-`precision` itself.
+the shipped code and is an explicit field with no implicit default. Pass `0.0` for the
+docstring's behaviour and `precision` for the shipped behaviour.
 
 ## Layout
 
@@ -336,8 +327,7 @@ benchmarks/         the five-execution-path timing protocol and results
 
 ## Prior art
 
-Checked across crates.io, PyPI and the Julia General registry in August 2026, and
-unchanged at first publication.
+Searched in crates.io, PyPI and the Julia General registry in August 2026 and again at first publication.
 
 **Geometric multi-resolution analysis** has three GitHub repositories, none above one
 star, one a 2015 Python toolkit and one an R package last pushed in February 2021.
@@ -348,8 +338,7 @@ Nothing is published in any of the three registries.
 construction that builds an orthonormal multiresolution from a diffusion operator exists
 in the authors' 2007 MATLAB sources and nowhere else.
 
-The mathematics in both cases is the authors'. What vitali adds is a maintained
-implementation with tests, a stable API and packaging.
+The mathematics in both cases is the authors'. vitali adds an implementation with tests, an API and packaging.
 
 ## References
 

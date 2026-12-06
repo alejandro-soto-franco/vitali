@@ -153,7 +153,7 @@ fn threshold_csr(m: &CsrMatrix<f64>, threshold: f64) -> CsrMatrix<f64> {
 }
 
 /// Zeroes entries at or below `tolerance`, leaving a dense matrix that
-/// converts to a genuinely sparse one.
+/// converts to a sparse one.
 fn drop_below(m: &DMatrix<f64>, tolerance: f64) -> DMatrix<f64> {
     if tolerance <= 0.0 {
         return m.clone();

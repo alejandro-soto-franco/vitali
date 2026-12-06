@@ -71,8 +71,8 @@ def main() -> None:
             dims = tree.scaling_dimensions()
         emit("diffusion_wavelets", n, times, str(dims))
 
-    # Per-call overhead: a cloud small enough that the construction is nearly
-    # free, timed many times. What separates the legs here is the boundary.
+    # Per-call overhead: a cloud small enough that the construction takes
+    # negligible time, timed many times. The legs differ only in the boundary.
     stem = data / "dsphere_1000"
     if stem.with_suffix(".bin").exists():
         small = np.ascontiguousarray(np.array(read_matrix(stem).T, order="C", copy=True))

@@ -42,5 +42,4 @@ the `.json` headers, which show what each file is without running MATLAB.
 
 `results/summary.json` has the collated table and the fitted scaling exponents.
 An exponent is the least-squares slope of log(time) against log(N) over the sizes
-a leg actually ran, which makes it a statement about this machine and these
-sizes.
+a leg actually ran, so it describes this machine and these sizes.

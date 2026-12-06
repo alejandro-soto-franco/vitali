@@ -6,7 +6,7 @@ rust-version = { workspace = true }
 license      = { workspace = true }
 repository   = { workspace = true }
 authors      = { workspace = true }
-description  = "PyO3 bindings for vitali (built for PyPI via maturin; not a consumable Rust crate)"
+description  = "PyO3 bindings for vitali, built with maturin for PyPI"
 publish      = false
 
 [lib]

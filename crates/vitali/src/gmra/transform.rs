@@ -40,7 +40,7 @@ use nalgebra::{DMatrix, DVector};
 /// was built from, or new ones sharing the same leaf assignment) at every
 /// scale, returning one `D x N` matrix per scale (index `0` is scale `1`,
 /// the coarsest). Past a point's own leaf depth, its reconstruction is
-/// held at its finest available value.
+/// stays at its finest available value.
 pub fn reconstruct_all_scales(tree: &GmraTree, points: &DMatrix<f64>) -> Vec<DMatrix<f64>> {
     let d = tree.ambient_dim;
     let n = points.ncols();
@@ -62,7 +62,7 @@ pub fn reconstruct_all_scales(tree: &GmraTree, points: &DMatrix<f64>) -> Vec<DMa
             scales[j].set_column(point_idx, &last);
         }
 
-        // Hold the reconstruction constant past this point's own depth.
+        // Keep the reconstruction constant past this point's own depth.
         for scale in scales.iter_mut().take(j_max).skip(path.len()) {
             scale.set_column(point_idx, &last);
         }

@@ -1,10 +1,10 @@
 //! Column-pivoted modified Gram-Schmidt on a sparse matrix.
 //!
-//! Same selection rule as the dense pass in [`super::gram_schmidt`], and the
-//! same two orthogonalisation sweeps, with every vector kept in sparse form
-//! and every inner product taken only over the indices that can contribute.
+//! Uses the selection rule and the two orthogonalisation sweeps of the dense
+//! pass in [`super::gram_schmidt`]. Every vector stays sparse and every inner
+//! product runs only over the indices that can contribute.
 //!
-//! # Why this changes the exponent rather than the constant
+//! # Effect on the exponent
 //!
 //! The dense pass touches all `N` entries of a column whatever its support,
 //! so orthogonalising `K` columns against each other costs `O(N K^2)`, which
@@ -12,7 +12,7 @@
 //! a graph is local: a column of the three-point operator on a circle has
 //! three nonzeros, and a basis vector built from it stays supported on a
 //! neighbourhood. Restricting each inner product to that neighbourhood makes
-//! the cost proportional to the support rather than to `N`.
+//! the cost proportional to the support and not to `N`.
 //!
 //! Fill-in still grows with the level, since squaring the compressed operator
 //! spreads support. [`SparseStopRule::drop_tolerance`] bounds it by discarding

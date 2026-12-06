@@ -101,7 +101,7 @@ pub(super) fn leading_left_singular_pairs(centred: &DMatrix<f64>) -> (DMatrix<f6
             // Below the floor the direction is not determined by the data, so
             // the column stays zero. No caller keeps such a direction: every
             // selection rule here stops once the retained energy is met, and a
-            // direction at the floor carries none.
+            // direction at the floor has none.
         }
         (u, sigmas)
     }
@@ -214,7 +214,7 @@ mod tests {
                 assert!(rel < 1e-7, "D={d} N={n}: sigma {k} differs by {rel:.2e}");
             }
 
-            // The basis is orthonormal, and the directions carrying energy
+            // The basis is orthonormal, and the directions with energy
             // reproduce the data's projection. Sign and any rotation inside an
             // eigenvalue's own space are free; the projector is not.
             let b = pca.basis.rows(0, live).into_owned(); // live x D
