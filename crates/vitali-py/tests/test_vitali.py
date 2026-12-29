@@ -192,3 +192,19 @@ def test_diffusion_wavelets_reject_bad_input():
 
 def test_version_is_exposed():
     assert vitali.__version__.count(".") == 2
+
+
+def test_nonfinite_and_invalid_thresholds_rejected():
+    pts = np.array([[0., 1.], [1., 2.]])
+    with pytest.raises(ValueError):
+        vitali.gmra(pts * np.nan)
+    with pytest.raises(ValueError):
+        vitali.gmra(pts, leaf_threshold=float("nan"))
+    mat = np.eye(4)
+    mat[0, 1] = np.nan  # must not disappear during sparse conversion
+    with pytest.raises(ValueError):
+        vitali.diffusion_wavelets(mat)
+    with pytest.raises(ValueError):
+        vitali.diffusion_wavelets(np.eye(4), precision=float("nan"))
+    with pytest.raises(ValueError):
+        vitali.diffusion_wavelets(np.eye(4), drop_tolerance=-1.0)

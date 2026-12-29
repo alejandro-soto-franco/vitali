@@ -12,4 +12,5 @@ mod tree;
 
 pub use tree::{
     DiffusionWaveletTree, LevelScaling, LevelWavelet, Options, build_tree, circle_diffusion,
+    try_build_tree,
 };

@@ -20,6 +20,6 @@ mod tree;
 mod wavelets;
 
 pub use partition::{PartitionNode, PartitionTree, build_partition};
-pub use tree::{GmraNode, GmraTree, Options, build, build_with_partition};
+pub use tree::{GmraNode, GmraTree, Options, build, build_with_partition, try_build};
 
 pub use transform::reconstruct_all_scales;

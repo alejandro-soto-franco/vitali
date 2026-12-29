@@ -35,3 +35,15 @@
 
 pub mod diffusion_wavelets;
 pub mod gmra;
+
+/// Invalid input rejected before entering a numerical construction.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct InputError(pub &'static str);
+
+impl std::fmt::Display for InputError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.0)
+    }
+}
+
+impl std::error::Error for InputError {}
