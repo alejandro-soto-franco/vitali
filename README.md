@@ -7,7 +7,7 @@ Multiscale geometric analysis of point clouds and of operators on them, in Rust.
 [![docs.rs](https://docs.rs/vitali/badge.svg)](https://docs.rs/vitali)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Tests](https://github.com/alejandro-soto-franco/vitali/actions/workflows/ci.yml/badge.svg)](https://github.com/alejandro-soto-franco/vitali/actions)
-[![MSRV](https://img.shields.io/badge/MSRV-1.85-blue.svg)](Cargo.toml)
+[![MSRV](https://img.shields.io/badge/MSRV-1.89-blue.svg)](Cargo.toml)
 
 **vitali** runs multiresolution analysis on a point cloud or on an operator. From a point
 cloud it builds a hierarchy of local affine charts. From a diffusion operator it builds an
@@ -15,9 +15,7 @@ orthonormal multiresolution adapted to that operator. The results are plain matr
 Rust, Python and MATLAB.
 
 vitali implements two constructions, geometric multi-resolution analysis and diffusion
-wavelets. Neither had an implementation in a package registry before. Other multiscale
-harmonic analysis constructions on graphs, manifolds and point clouds exist only as
-research code, and vitali is meant to collect them under one calling convention. See
+wavelets. Vitali brings these complementary multiscale constructions together under one calling convention. See
 [Prior art](#prior-art).
 
 Documentation: [docs.rs](https://docs.rs/vitali)
