@@ -284,6 +284,38 @@ impl DiffusionWaveletTree {
 /// squaring all run on sparse representations, so a local operator costs its
 /// support. [`Options::drop_tolerance`] bounds the
 /// fill-in that squaring introduces.
+pub fn try_build_tree(
+    t: &CsrMatrix<f64>,
+    options: &Options,
+) -> Result<DiffusionWaveletTree, crate::InputError> {
+    if t.nrows() != t.ncols() || t.nrows() == 0 {
+        return Err(crate::InputError(
+            "the diffusion operator must be nonempty and square",
+        ));
+    }
+    if t.values().iter().any(|x| !x.is_finite()) {
+        return Err(crate::InputError("the diffusion operator must be finite"));
+    }
+    if options.levels == 0 {
+        return Err(crate::InputError("levels must be positive"));
+    }
+    if [
+        options.precision,
+        options.op_threshold,
+        options.drop_tolerance,
+    ]
+    .into_iter()
+    .any(|x| !x.is_finite() || x < 0.0)
+    {
+        return Err(crate::InputError(
+            "diffusion thresholds must be finite and nonnegative",
+        ));
+    }
+    Ok(build_tree(t, options))
+}
+
+/// Unchecked construction for trusted numerical inputs. Use [`try_build_tree`]
+/// to reject malformed/nonfinite inputs before orthogonalisation.
 pub fn build_tree(t: &CsrMatrix<f64>, options: &Options) -> DiffusionWaveletTree {
     let mut t_cur: CsrMatrix<f64> = t.clone();
     let mut ext_basis_prev: Option<CsrMatrix<f64>> = None;

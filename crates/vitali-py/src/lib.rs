@@ -25,6 +25,9 @@ fn points_to_matrix(points: PyReadonlyArray2<'_, f64>) -> PyResult<DMatrix<f64>>
             "points must have at least one point and one feature",
         ));
     }
+    if a.iter().any(|x| !x.is_finite()) {
+        return Err(PyValueError::new_err("points must be finite"));
+    }
     let mut m = DMatrix::<f64>::zeros(d, n);
     for i in 0..n {
         for j in 0..d {
@@ -324,7 +327,7 @@ fn gmra_build(
         manifold_dimension,
     };
     Ok(PyGmraTree {
-        inner: gmra::build(&m, &options),
+        inner: gmra::try_build(&m, &options).map_err(|e| PyValueError::new_err(e.to_string()))?,
     })
 }
 
@@ -508,6 +511,16 @@ fn diffusion_wavelets_build(
     if r == 0 {
         return Err(PyValueError::new_err("the diffusion operator is empty"));
     }
+    if !sparsity_threshold.is_finite() || sparsity_threshold < 0.0 {
+        return Err(PyValueError::new_err(
+            "sparsity_threshold must be finite and nonnegative",
+        ));
+    }
+    if a.iter().any(|v| !v.is_finite()) {
+        return Err(PyValueError::new_err(
+            "the diffusion operator must be finite",
+        ));
+    }
     let mut coo = nalgebra_sparse::coo::CooMatrix::<f64>::new(r, c);
     for i in 0..r {
         for j in 0..c {
@@ -564,6 +577,14 @@ fn diffusion_wavelets_build_csr(
             "the diffusion operator must be square, got {rows} by {cols}"
         )));
     }
+    if rows == 0
+        || indices.as_array().iter().any(|x| *x < 0)
+        || indptr.as_array().iter().any(|x| *x < 0)
+    {
+        return Err(PyValueError::new_err(
+            "CSR shape must be nonempty and indices nonnegative",
+        ));
+    }
     let values: Vec<f64> = data.as_array().iter().copied().collect();
     let col_idx: Vec<usize> = indices.as_array().iter().map(|&i| i as usize).collect();
     let row_offsets: Vec<usize> = indptr.as_array().iter().map(|&i| i as usize).collect();
@@ -602,7 +623,8 @@ fn build_from_csr(
         drop_tolerance,
     };
     Ok(PyDiffusionWaveletTree {
-        inner: dw::build_tree(&t, &options),
+        inner: dw::try_build_tree(&t, &options)
+            .map_err(|e| PyValueError::new_err(e.to_string()))?,
     })
 }
 

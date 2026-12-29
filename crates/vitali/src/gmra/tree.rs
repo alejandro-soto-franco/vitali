@@ -127,6 +127,42 @@ impl GmraTree {
 /// Builds a geometric multi-resolution analysis of the columns of `points`
 /// (`D x N`, each column one point), partitioning them with this crate's own
 /// principal-direction divisive rule.
+pub fn try_build(points: &DMatrix<f64>, options: &Options) -> Result<GmraTree, crate::InputError> {
+    if points.nrows() == 0 || points.ncols() == 0 {
+        return Err(crate::InputError(
+            "points must have at least one point and one feature",
+        ));
+    }
+    if points.iter().any(|x| !x.is_finite()) {
+        return Err(crate::InputError("points must be finite"));
+    }
+    if options.min_leaf_size == 0 || options.max_dim == 0 {
+        return Err(crate::InputError(
+            "min_leaf_size and max_dim must be positive",
+        ));
+    }
+    if options.manifold_dimension == Some(0) {
+        return Err(crate::InputError(
+            "manifold_dimension must be positive when specified",
+        ));
+    }
+    if [
+        options.internal_threshold,
+        options.leaf_threshold,
+        options.wavelet_threshold,
+    ]
+    .into_iter()
+    .any(|x| !x.is_finite() || x < 0.0)
+    {
+        return Err(crate::InputError(
+            "GMRA thresholds must be finite and nonnegative",
+        ));
+    }
+    Ok(build(points, options))
+}
+
+/// Unchecked construction for trusted numerical inputs. Use [`try_build`]
+/// to reject malformed/nonfinite inputs before partitioning and PCA.
 pub fn build(points: &DMatrix<f64>, options: &Options) -> GmraTree {
     let partition = build_partition(points, options.min_leaf_size);
     build_with_partition(points, options, &partition)
