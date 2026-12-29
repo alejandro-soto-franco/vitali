@@ -15,6 +15,11 @@ on:
         description: "Tag to publish from (e.g. v0.1.0)"
         required: true
         type: string
+      publish_verified:
+        description: "Publish the exact independently validated release wheel"
+        required: false
+        default: false
+        type: boolean
 
 env:
   CARGO_TERM_COLOR: always
@@ -22,6 +27,7 @@ env:
 
 jobs:
   build-wheels:
+    if: github.event_name != 'workflow_dispatch' || !inputs.publish_verified
     strategy:
       fail-fast: false
       matrix:
@@ -61,6 +67,7 @@ jobs:
           path: crates/vitali-py/dist/
 
   build-sdist:
+    if: github.event_name != 'workflow_dispatch' || !inputs.publish_verified
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -97,3 +104,25 @@ jobs:
         with:
           packages-dir: wheels
           skip-existing: true
+
+  publish-verified-wheel:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_verified && inputs.tag == 'vitali-0.2.0' && github.repository == 'alejandro-soto-franco/vitali'
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Fetch exact verified release wheel
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/alejandro-soto-franco/vitali/git/ref/tags/vitali-0.2.0 --jq .object.sha)" = 'ab7fe86a8306093d5cd6989bdfaa0613c684610f'
+          mkdir wheels
+          gh release download vitali-0.2.0 --repo alejandro-soto-franco/vitali --pattern vitali-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl --dir wheels
+          echo '6f42c03bfc814f4230ef57a594682772a4ef2f50d02e831d10ca4e1b637afcf8  wheels/vitali-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl' | sha256sum --check
+      - name: Publish exact wheel
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
+        with:
+          packages-dir: wheels
