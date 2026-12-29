@@ -47,3 +47,42 @@ impl std::fmt::Display for InputError {
 }
 
 impl std::error::Error for InputError {}
+
+#[cfg(test)]
+mod checked_inputs {
+    use super::*;
+    use nalgebra::DMatrix;
+    use nalgebra_sparse::CsrMatrix;
+    use nalgebra_sparse::coo::CooMatrix;
+
+    #[test]
+    fn gmra_admission_rejects_nonfinite_points_and_invalid_options() {
+        let mut p = DMatrix::identity(3, 3);
+        p[(0, 0)] = f64::NAN;
+        assert!(gmra::try_build(&p, &gmra::Options::default()).is_err());
+        let p = DMatrix::identity(3, 3);
+        let options = gmra::Options {
+            leaf_threshold: f64::INFINITY,
+            ..Default::default()
+        };
+        assert!(gmra::try_build(&p, &options).is_err());
+        assert!(gmra::try_build(&p, &gmra::Options::default()).is_ok());
+    }
+
+    #[test]
+    fn diffusion_admission_rejects_nonfinite_and_nonsquare_input() {
+        let t = CsrMatrix::from(&CooMatrix::<f64>::new(2, 3));
+        assert!(diffusion_wavelets::try_build_tree(&t, &Default::default()).is_err());
+        let mut t = CooMatrix::new(2, 2);
+        t.push(0, 0, f64::NAN);
+        let t = CsrMatrix::from(&t);
+        assert!(diffusion_wavelets::try_build_tree(&t, &Default::default()).is_err());
+        let t = diffusion_wavelets::circle_diffusion(4);
+        let opts = diffusion_wavelets::Options {
+            drop_tolerance: -1.0,
+            ..Default::default()
+        };
+        assert!(diffusion_wavelets::try_build_tree(&t, &opts).is_err());
+        assert!(diffusion_wavelets::try_build_tree(&t, &Default::default()).is_ok());
+    }
+}
