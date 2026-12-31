@@ -242,7 +242,7 @@ impl PyGmraTree {
         }
         dims.sort_unstable();
         let mid = dims.len() / 2;
-        if dims.len() % 2 == 0 {
+        if dims.len().is_multiple_of(2) {
             (dims[mid - 1] + dims[mid]) as f64 / 2.0
         } else {
             dims[mid] as f64
