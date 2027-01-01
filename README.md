@@ -1,6 +1,19 @@
 # vitali
 
-Multiscale geometric analysis of point clouds and of operators on them, in Rust.
+![Rust · Point clouds](https://img.shields.io/badge/Rust-Point%20clouds-26675f?style=flat-square)
+
+Give Vitali a point cloud to build a hierarchy of local affine charts. Give it a diffusion operator to construct an orthonormal basis at several scales. Both constructions return matrices that you can inspect in Rust, Python or MATLAB.
+
+[API documentation](https://docs.rs/vitali) · [Prior art](#prior-art)
+
+[Install](#install) · [Validation](#validation) · [Layout](#layout)
+
+<img src="docs/readme/result.png" width="610" alt="Across eight GMRA scales, relative error falls from 0.431 to 0.025 on the sphere and from 0.390 to 0.004 on the Swiss roll.">
+
+The markers straddle each scale for legibility. The [reconstruction test](#reconstruction-error-per-scale-under-gmra) fixes the intrinsic dimension and sets the minimum leaf size to 20. [Figure source](docs/readme/result.tex)
+
+<details>
+<summary>Packages, documentation and build status</summary>
 
 [![crates.io](https://img.shields.io/crates/v/vitali.svg)](https://crates.io/crates/vitali)
 [![PyPI](https://img.shields.io/pypi/v/vitali.svg)](https://pypi.org/project/vitali/)
@@ -9,16 +22,7 @@ Multiscale geometric analysis of point clouds and of operators on them, in Rust.
 [![Tests](https://github.com/alejandro-soto-franco/vitali/actions/workflows/ci.yml/badge.svg)](https://github.com/alejandro-soto-franco/vitali/actions)
 [![MSRV](https://img.shields.io/badge/MSRV-1.89-blue.svg)](Cargo.toml)
 
-**vitali** runs multiresolution analysis on a point cloud or on an operator. From a point
-cloud it builds a hierarchy of local affine charts. From a diffusion operator it builds an
-orthonormal multiresolution adapted to that operator. The results are plain matrices in
-Rust, Python and MATLAB.
-
-vitali implements two constructions, geometric multi-resolution analysis and diffusion
-wavelets. Vitali brings these complementary multiscale constructions together under one calling convention. See
-[Prior art](#prior-art).
-
-Documentation: [docs.rs](https://docs.rs/vitali)
+</details>
 
 ## Install
 
